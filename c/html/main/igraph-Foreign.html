@@ -36,7 +36,7 @@ langversion: main
 from a file.</p>
 <p>They assume that the current locale uses a decimal point and not
 a decimal comma. See <a class="link" href="igraph-Foreign.html#igraph_enter_safelocale" title="9.1. igraph_enter_safelocale — Temporarily set the C locale."><code class="function">igraph_enter_safelocale()</code></a> and
-<a class="link" href="igraph-Foreign.html#igraph_exit_safelocale" title="9.2. igraph_exit_safelocale — Temporarily set the C locale."><code class="function">igraph_exit_safelocale()</code></a> for more information.</p>
+<a class="link" href="igraph-Foreign.html#igraph_exit_safelocale" title="9.2. igraph_exit_safelocale — Restore the original locale."><code class="function">igraph_exit_safelocale()</code></a> for more information.</p>
 <p>Note that as <span class="command"><strong>igraph</strong></span> uses the traditional C streams, it is
 possible to read/write files from/to memory, at least on GNU
 operating systems supporting <span class="quote">“<span class="quote">non-standard</span>”</span> streams.</p>
@@ -112,7 +112,7 @@ vertices are specified by name instead of by a numerical vertex ID.
 <tr>
 <td><p><span class="term"><em class="parameter"><code>directed</code></em>:</span></p></td>
 <td><p>
-  If true the graph is directed, if false it
+  If true, the graph is directed; if false, it
        will be undirected.
 </p></td>
 </tr>
@@ -208,7 +208,7 @@ For directed graphs edges are written in from, to order.
 <p>
 
 Time complexity: O(|E|), the
-number of edges in the  graph. It is assumed that writing an
+number of edges in the graph. It is assumed that writing an
 integer to the file requires O(1)
 time.
  
@@ -245,12 +245,11 @@ per line. An edge is defined by two symbolic vertex names separated
 by whitespace. The vertex names themselves cannot contain
 whitespace. They may be followed by an optional number,
 the weight of the edge; the number can be negative and can be in
-scientific notation. If there is no weight specified to an edge it
-is assumed to be zero.
+scientific notation. If there is no weight specified for an edge it
+is assumed to be 1.
 
 </p>
 <p>
-The resulting graph is always undirected.
 LGL cannot deal with files which contain multiple or loop edges,
 this is however not checked here, as <span class="command"><strong>igraph</strong></span> is happy with
 these.
@@ -284,7 +283,8 @@ these.
        assigned to vertex names in the order of their appearance in
        the <code class="literal">.ncol</code> file. If it is not <code class="constant">NULL</code> and some unknown
        vertex names are found in the <code class="literal">.ncol</code> file then new vertex
-       ids will be assigned to them.
+       IDs will be assigned to them. Predefined names that do not appear
+       in the file become isolated vertices.
 </p></td>
 </tr>
 <tr>
@@ -387,7 +387,7 @@ igraph_error_t igraph_write_graph_ncol(const igraph_t *graph, FILE *outstream,
 </p>
 <p>
 Note that having multiple or loop edges in an
-<code class="literal">.ncol</code> file breaks the  LGL software but
+<code class="literal">.ncol</code> file breaks the LGL software but
 <span class="command"><strong>igraph</strong></span> does not check for this condition.
 
 </p>
@@ -421,7 +421,7 @@ This format cannot represent zero-degree vertices.
 <td><p>
   The name of a string vertex attribute, if symbolic names
        are to be written to the file. Supply <code class="constant">NULL</code> to write vertex
-       ids instead.
+       IDs instead.
 </p></td>
 </tr>
 <tr>
@@ -676,7 +676,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="strong"><strong>if</strong></span> (!input) {
         <span class="strong"><strong>return</strong></span> 6;
     }
-    <span class="strong"><strong><a class="link" href="igraph-Error.html#igraph_set_error_handler" title="5.1.1. igraph_set_error_handler — Sets a new error handler.">igraph_set_error_handler</a></strong></span>(<a class="link" href="igraph-Error.html#igraph_error_handler_ignore" title="2.3. igraph_error_handler_ignore — Ignore errors.">igraph_error_handler_ignore</a>);
+    <span class="strong"><strong><a class="link" href="igraph-Error.html#igraph_set_error_handler" title="5.1.1. igraph_set_error_handler — Sets a new error handler.">igraph_set_error_handler</a></strong></span>(<a class="link" href="igraph-Error.html#igraph_error_handler_ignore" title="2.3. igraph_error_handler_ignore — Ignores errors.">igraph_error_handler_ignore</a>);
     <span class="strong"><strong>if</strong></span> (<span class="strong"><strong><a class="link" href="igraph-Foreign.html#igraph_read_graph_lgl" title="1.5. igraph_read_graph_lgl — Reads a graph from an .lgl file.">igraph_read_graph_lgl</a></strong></span>(&amp;g, input, 0, IGRAPH_ADD_WEIGHTS_NO, 1) !=
         IGRAPH_PARSEERROR) {
         <span class="strong"><strong>return</strong></span> 7;
@@ -716,7 +716,7 @@ igraph_error_t igraph_write_graph_lgl(const igraph_t *graph, FILE *outstream,
 </p>
 <p>
 Note that having multiple or loop edges in an
-<code class="literal">.lgl</code> file breaks the  LGL software but <span class="command"><strong>igraph</strong></span>
+<code class="literal">.lgl</code> file breaks the LGL software but <span class="command"><strong>igraph</strong></span>
 does not check for this condition.
 
 </p>
@@ -746,7 +746,7 @@ does not check for this condition.
 <td><p>
   The name of a string vertex attribute, if symbolic names
        are to be written to the file. Supply <code class="constant">NULL</code> to write vertex
-       ids instead.
+       IDs instead.
 </p></td>
 </tr>
 <tr>
@@ -847,10 +847,10 @@ int <span class="strong"><strong>main</strong></span>(void) {
         str[0] = 'A' + i;
         <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_strvector_set" title="8.6. igraph_strvector_set — Sets an element of the string vector from a string.">igraph_strvector_set</a></strong></span>(&amp;names, i, str);
     }
-    <span class="strong"><strong><a class="link" href="igraph-Attributes.html#SETVASV" title="4.2.24. SETVASV — Set a string vertex attribute for all vertices">SETVASV</a></strong></span>(&amp;graph, "names", &amp;names);
+    <span class="strong"><strong><a class="link" href="igraph-Attributes.html#SETVASV" title="4.2.24. SETVASV — Sets a string vertex attribute for all vertices.">SETVASV</a></strong></span>(&amp;graph, "names", &amp;names);
 
     <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_vector_init_range" title="2.2.4. igraph_vector_init_range — Initializes a vector with a range.">igraph_vector_init_range</a></strong></span>(&amp;weights, 1, ecount + 1);
-    <span class="strong"><strong><a class="link" href="igraph-Attributes.html#SETEANV" title="4.2.26. SETEANV — Set a numeric edge attribute for all edges">SETEANV</a></strong></span>(&amp;graph, "weights", &amp;weights);
+    <span class="strong"><strong><a class="link" href="igraph-Attributes.html#SETEANV" title="4.2.26. SETEANV — Sets a numeric edge attribute for all edges.">SETEANV</a></strong></span>(&amp;graph, "weights", &amp;weights);
 
     <span class="strong"><strong><a class="link" href="igraph-Foreign.html#igraph_write_graph_lgl" title="1.6. igraph_write_graph_lgl — Writes the graph to a file in .lgl format.">igraph_write_graph_lgl</a></strong></span>(&amp;graph, stdout, "names", "weights", <span class="emphasis"><em>/*isolates*/</em></span> 0);
 
@@ -892,7 +892,7 @@ igraph_error_t igraph_read_graph_dimacs_flow(
 
 This function reads the DIMACS file format, more specifically the
 version for network flow problems, see the files at
-<a class="ulink" href="http://archive.dimacs.rutgers.edu/pub/netflow/general-info/" target="_top">http://archive.dimacs.rutgers.edu/pub/netflow/general-info/</a>
+<a class="ulink" href="https://archive.dimacs.rutgers.edu/pub/netflow/general-info/" target="_top">https://archive.dimacs.rutgers.edu/pub/netflow/general-info/</a>
 
 </p>
 <p>
@@ -972,7 +972,7 @@ Within DIMACS files, vertex IDs are numbered from 1.
 <td><p><span class="term"><em class="parameter"><code>capacity</code></em>:</span></p></td>
 <td><p>
   Pointer to an initialized vector, the capacity of
-   the edges will be stored here if not \ NULL.
+   the edges will be stored here if not <code class="constant">NULL</code>.
 </p></td>
 </tr>
 <tr>
@@ -1069,14 +1069,14 @@ This file format is discussed in the documentation of <a class="link" href="igra
 <tr>
 <td><p><span class="term"><em class="parameter"><code>source</code></em>:</span></p></td>
 <td><p>
-  Integer, the id of the source vertex for the maximum
+  Integer, the ID of the source vertex for the maximum
     flow.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>target</code></em>:</span></p></td>
 <td><p>
-  Integer, the id of the target vertex.
+  Integer, the ID of the target vertex.
 </p></td>
 </tr>
 <tr>
@@ -1167,7 +1167,7 @@ destination node of the edge. Node numeration is 0-based, so the
 first node of the graph has index 0.</p>
 </blockquote></div>
 <p>
-As of igraph 0.10, only unlabelled graphs are implemented.
+As of igraph 0.10, only unlabeled graphs are implemented.
 </p>
 <p>
 References:
@@ -1296,7 +1296,7 @@ GraphML is an XML-based file format for representing various types of
 graphs. Currently only the most basic import functionality is implemented
 in igraph: it can read GraphML files without nested graphs and hyperedges.
 Attributes of the graph are loaded only if an attribute interface
-is attached, see <a class="link" href="igraph-Attributes.html#igraph_set_attribute_table" title="1.2. igraph_set_attribute_table — Attach an attribute table."><code class="function">igraph_set_attribute_table()</code></a>. String attrribute values
+is attached, see <a class="link" href="igraph-Attributes.html#igraph_set_attribute_table" title="1.2. igraph_set_attribute_table — Attach an attribute table."><code class="function">igraph_set_attribute_table()</code></a>. String attribute values
 are returned in UTF-8 encoding.
 
 </p>
@@ -1368,7 +1368,6 @@ igraph will fall back to the <code class="constant">id</code> attribute of the <
 <div class="example-contents">
 <pre class="programlisting"><span class="strong"><strong>#include</strong></span> &lt;igraph.h&gt;
 <span class="strong"><strong>#include</strong></span> &lt;stdio.h&gt;
-<span class="strong"><strong>#include</strong></span> &lt;unistd.h&gt; <span class="emphasis"><em>/* unlink */</em></span>
 
 int <span class="strong"><strong>main</strong></span>(void) {
     igraph_t graph;
@@ -1398,7 +1397,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="emphasis"><em>/* GraphML support is an optional feature in igraph. If igraph was compiled</em></span>
 <span class="emphasis"><em>     * without GraphML support, igraph_read_graph_graphml() returns IGRAPH_UNIMPLEMENTED.</em></span>
 <span class="emphasis"><em>     * We temporarily disable the default error handler so we can test for this condition. */</em></span>
-    <a class="link" href="igraph-Error.html#igraph_error_handler_t" title="2.1. igraph_error_handler_t — The type of error handler functions.">igraph_error_handler_t</a> *oldhandler = <span class="strong"><strong><a class="link" href="igraph-Error.html#igraph_set_error_handler" title="5.1.1. igraph_set_error_handler — Sets a new error handler.">igraph_set_error_handler</a></strong></span>(<a class="link" href="igraph-Error.html#igraph_error_handler_ignore" title="2.3. igraph_error_handler_ignore — Ignore errors.">igraph_error_handler_ignore</a>);
+    <a class="link" href="igraph-Error.html#igraph_error_handler_t" title="2.1. igraph_error_handler_t — The type of error handler functions.">igraph_error_handler_t</a> *oldhandler = <span class="strong"><strong><a class="link" href="igraph-Error.html#igraph_set_error_handler" title="5.1.1. igraph_set_error_handler — Sets a new error handler.">igraph_set_error_handler</a></strong></span>(<a class="link" href="igraph-Error.html#igraph_error_handler_ignore" title="2.3. igraph_error_handler_ignore — Ignores errors.">igraph_error_handler_ignore</a>);
     <a class="link" href="igraph-Error.html#igraph_error_t" title="3.1. igraph_error_t — Return type for functions returning an error code.">igraph_error_t</a> ret = <span class="strong"><strong><a class="link" href="igraph-Foreign.html#igraph_read_graph_graphml" title="3.1. igraph_read_graph_graphml — Reads a graph from a GraphML file.">igraph_read_graph_graphml</a></strong></span>(&amp;graph, infile, 0);
     <span class="strong"><strong>if</strong></span> (ret == IGRAPH_UNIMPLEMENTED) {
         <span class="strong"><strong>fprintf</strong></span>(stderr, "igraph was compiled without GraphML support.");
@@ -1421,7 +1420,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
         <span class="strong"><strong>fclose</strong></span>(outfile);
 
         <span class="emphasis"><em>/* Clean up after ourselves */</em></span>
-        <span class="strong"><strong>unlink</strong></span>(outfilename);
+        <span class="strong"><strong>remove</strong></span>(outfilename);
     } <span class="strong"><strong>else</strong></span> {
         <span class="strong"><strong>fprintf</strong></span>(stderr, "Could not write output file '%s'.", outfilename);
     }
@@ -1533,7 +1532,6 @@ O(1).
 <div class="example-contents">
 <pre class="programlisting"><span class="strong"><strong>#include</strong></span> &lt;igraph.h&gt;
 <span class="strong"><strong>#include</strong></span> &lt;stdio.h&gt;
-<span class="strong"><strong>#include</strong></span> &lt;unistd.h&gt; <span class="emphasis"><em>/* unlink */</em></span>
 
 int <span class="strong"><strong>main</strong></span>(void) {
     igraph_t graph;
@@ -1563,7 +1561,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="emphasis"><em>/* GraphML support is an optional feature in igraph. If igraph was compiled</em></span>
 <span class="emphasis"><em>     * without GraphML support, igraph_read_graph_graphml() returns IGRAPH_UNIMPLEMENTED.</em></span>
 <span class="emphasis"><em>     * We temporarily disable the default error handler so we can test for this condition. */</em></span>
-    <a class="link" href="igraph-Error.html#igraph_error_handler_t" title="2.1. igraph_error_handler_t — The type of error handler functions.">igraph_error_handler_t</a> *oldhandler = <span class="strong"><strong><a class="link" href="igraph-Error.html#igraph_set_error_handler" title="5.1.1. igraph_set_error_handler — Sets a new error handler.">igraph_set_error_handler</a></strong></span>(<a class="link" href="igraph-Error.html#igraph_error_handler_ignore" title="2.3. igraph_error_handler_ignore — Ignore errors.">igraph_error_handler_ignore</a>);
+    <a class="link" href="igraph-Error.html#igraph_error_handler_t" title="2.1. igraph_error_handler_t — The type of error handler functions.">igraph_error_handler_t</a> *oldhandler = <span class="strong"><strong><a class="link" href="igraph-Error.html#igraph_set_error_handler" title="5.1.1. igraph_set_error_handler — Sets a new error handler.">igraph_set_error_handler</a></strong></span>(<a class="link" href="igraph-Error.html#igraph_error_handler_ignore" title="2.3. igraph_error_handler_ignore — Ignores errors.">igraph_error_handler_ignore</a>);
     <a class="link" href="igraph-Error.html#igraph_error_t" title="3.1. igraph_error_t — Return type for functions returning an error code.">igraph_error_t</a> ret = <span class="strong"><strong><a class="link" href="igraph-Foreign.html#igraph_read_graph_graphml" title="3.1. igraph_read_graph_graphml — Reads a graph from a GraphML file.">igraph_read_graph_graphml</a></strong></span>(&amp;graph, infile, 0);
     <span class="strong"><strong>if</strong></span> (ret == IGRAPH_UNIMPLEMENTED) {
         <span class="strong"><strong>fprintf</strong></span>(stderr, "igraph was compiled without GraphML support.");
@@ -1586,7 +1584,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
         <span class="strong"><strong>fclose</strong></span>(outfile);
 
         <span class="emphasis"><em>/* Clean up after ourselves */</em></span>
-        <span class="strong"><strong>unlink</strong></span>(outfilename);
+        <span class="strong"><strong>remove</strong></span>(outfilename);
     } <span class="strong"><strong>else</strong></span> {
         <span class="strong"><strong>fprintf</strong></span>(stderr, "Could not write output file '%s'.", outfilename);
     }
@@ -1806,37 +1804,37 @@ for details.
 
 </p>
 <p>
-The graph, vertex and edges attributes are written to the
+The graph, vertex and edge attributes are written to the
 file as well, if they are numeric or string. Boolean attributes are converted
 to numeric, with 0 and 1 used for false and true, respectively.
 NaN values of numeric attributes are skipped, as NaN is not part of the GML
 specification and other software may not be able to read files containing them.
 This is consistent with <a class="link" href="igraph-Foreign.html#igraph_read_graph_gml" title="4.1. igraph_read_graph_gml — Read a graph in GML format."><code class="function">igraph_read_graph_gml()</code></a>, which produces NaN
 when an attribute value is missing. In contrast with NaN, infinite values
-are retained. Ensure that none of the numeric attributes values are infinite
+are retained. Ensure that none of the numeric attribute values are infinite
 to produce a conformant GML file that can be read by other software.
 
 </p>
 <p>
 As igraph is more forgiving about attribute names, it might
-be necessary to simplify the them before writing to the GML file.
+be necessary to simplify them before writing to the GML file.
 This way we'll have a syntactically correct GML file. The following
 simple procedure is performed on each attribute name: first the alphanumeric
 characters are extracted, the others are ignored. Then if the first character
 is not a letter then the attribute name is prefixed with <span class="quote">“<span class="quote">igraph</span>”</span>.
-Note that this might result identical names for two attributes, igraph
+Note that this might result in identical names for two attributes; igraph
 does not check this.
 
 </p>
 <p>
 The <span class="quote">“<span class="quote">id</span>”</span> vertex attribute is treated specially.
-If the <em class="parameter"><code>id</code></em> argument is not <code class="constant">NULL</code> then it should be a numeric
-vector with the vertex IDs and the <span class="quote">“<span class="quote">id</span>”</span> vertex attribute is
-ignored (if there is one). If <em class="parameter"><code>id</code></em> is <code class="constant">NULL</code> and there is a
-numeric <span class="quote">“<span class="quote">id</span>”</span> vertex attribute, it will be used instead. If ids
-are not specified in either way then the regular igraph vertex IDs are used.
-If some of the supplied id values are invalid (non-integer or NaN), all supplied
-id are ignored and igraph vertex IDs are used instead.
+If the <em class="parameter"><code>id</code></em> argument is not <code class="constant">NULL</code> then it should be a
+numeric vector with the vertex IDs and the <span class="quote">“<span class="quote">id</span>”</span> vertex attribute
+is ignored (if there is one). If <em class="parameter"><code>id</code></em> is <code class="constant">NULL</code> and
+there is a numeric <span class="quote">“<span class="quote">id</span>”</span> vertex attribute, it will be used instead.
+If IDs are not specified in either way then the regular igraph vertex IDs are
+used. If some of the supplied ID values are invalid (non-integer or NaN), all
+supplied IDs are ignored and igraph vertex IDs are used instead.
 
 </p>
 <p>
@@ -1845,10 +1843,11 @@ Note that whichever way vertex IDs are specified, their uniqueness is not checke
 </p>
 <p>
 If the graph has edge attributes that become <span class="quote">“<span class="quote">source</span>”</span>
-or <span class="quote">“<span class="quote">target</span>”</span> after encoding, or the graph has an attribute that becomes
-<span class="quote">“<span class="quote">directed</span>”</span>, they will be ignored with a warning. GML uses these attributes
-to specify the edge endpoints, and the graph directedness, so we cannot write them
-to the file. Rename them before calling this function if you want to preserve them.
+or <span class="quote">“<span class="quote">target</span>”</span> after encoding, or the graph has an attribute that
+becomes <span class="quote">“<span class="quote">directed</span>”</span>, they will be ignored with a warning. GML
+uses these attributes to specify the edge endpoints, and the graph
+directedness, so we cannot write them to the file. Rename them before calling
+this function if you want to preserve them.
 
 </p>
 <p><b>Arguments: </b>
@@ -1875,7 +1874,8 @@ to the file. Rename them before calling this function if you want to preserve th
 <td><p><span class="term"><em class="parameter"><code>options</code></em>:</span></p></td>
 <td>
 <p>
-  Set of <code class="literal">|</code>-combinable boolean flags for writing the GML file.
+  Set of <code class="literal">|</code>-combinable boolean flags for writing the
+       GML file.
        </p>
 <div class="variablelist"><table border="0" class="variablelist">
 <colgroup>
@@ -1895,7 +1895,8 @@ to the file. Rename them before calling this function if you want to preserve th
 <td><p><span class="term"><code class="constant">IGRAPH_WRITE_GML_DEFAULT_SW</code></span></p></td>
 <td><p>
 
-              Default options, currently equivalent to 0. May change in future versions.
+              Default options, currently equivalent to 0. May change in
+              future versions.
          
 </p></td>
 </tr>
@@ -1903,10 +1904,11 @@ to the file. Rename them before calling this function if you want to preserve th
 <td><p><span class="term"><code class="constant">IGRAPH_WRITE_GML_ENCODE_ONLY_QUOT_SW</code></span></p></td>
 <td><p>
 
-              Do not encode any other characters than " as entities. Specifically, this
-              option prevents the encoding of &amp;. Useful when re-exporting a graph
-              that was read from a GML file in which igraph could not interpret all entities,
-              and thus passed them through without decoding.
+              Do not encode any other characters than " as entities.
+              Specifically, this option prevents the encoding of &amp;.
+              Useful when re-exporting a graph that was read from a GML file
+              in which igraph could not interpret all entities, and thus
+              passed them through without decoding.
        
 </p></td>
 </tr>
@@ -2042,7 +2044,7 @@ igraph_error_t igraph_read_graph_pajek(igraph_t *graph, FILE *instream);
 Only a subset of the Pajek format is implemented. This is partially
 because there is no formal specification for this format, but also because
 <span class="command"><strong>igraph</strong></span> does not support some Pajek features, like
-mixed graphs.
+mixed directed/undirected graphs.
 
 </p>
 <p>
@@ -2068,6 +2070,8 @@ Temporal networks (i.e. with time events) are not supported.
 <li class="listitem"><p>
 Graphs with both directed and non-directed edges are not
 supported, as they cannot be represented in <span class="command"><strong>igraph</strong></span>.
+Such files are read as directed graphs, with a warning, and each
+undirected edge is converted to a single directed arc.
 
 </p></li>
 <li class="listitem"><p>
@@ -2116,7 +2120,7 @@ Edge attributes are also renamed, <code class="constant">s</code> to <code class
 </p>
 <p>
 Unknown vertex or edge parameters are read as string vertex
-or edge attributes. If the parameter name conflicts with one
+or edge attributes. If the parameter name conflicts with one of
 the standard attribute names mentioned above, a <code class="literal">_</code>
 character is appended to it to avoid conflict.
 
@@ -2134,9 +2138,9 @@ The <code class="constant">weight</code> edge attribute will be added if there a
 </p>
 <p>
 See the Pajek homepage:
-<a class="ulink" href="http://vlado.fmf.uni-lj.si/pub/networks/pajek/" target="_top">http://vlado.fmf.uni-lj.si/pub/networks/pajek/</a> for more info on
+<a class="ulink" href="http://mrvar.fdv.uni-lj.si/pajek/" target="_top">http://mrvar.fdv.uni-lj.si/pajek/</a> for more info on
 Pajek. The Pajek manual,
-<a class="ulink" href="http://vlado.fmf.uni-lj.si/pub/networks/pajek/doc/pajekman.pdf" target="_top">http://vlado.fmf.uni-lj.si/pub/networks/pajek/doc/pajekman.pdf</a>,
+<a class="ulink" href="http://mrvar.fdv.uni-lj.si/pajek/pajekman.pdf" target="_top">http://mrvar.fdv.uni-lj.si/pajek/pajekman.pdf</a>,
 and <a class="ulink" href="http://mrvar.fdv.uni-lj.si/pajek/DrawEPS.htm" target="_top">http://mrvar.fdv.uni-lj.si/pajek/DrawEPS.htm</a>
 have information on the Pajek file format. There is additional
 useful information and sample files at
@@ -2270,7 +2274,7 @@ for interoperability with Pajek.
 The Pajek vertex and edge parameters (like color) are determined by
 the attributes of the vertices and edges. Of course this requires
 an attribute handler to be installed. The names of the
-corresponding vertex and edge attributes are listed at <a class="link" href="igraph-Foreign.html#igraph_read_graph_pajek" title="5.1. igraph_read_graph_pajek — Reads a file in Pajek format."><code class="function">igraph_read_graph_pajek()</code></a>, e.g. the <code class="constant">color</code> vertex attributes
+corresponding vertex and edge attributes are listed at <a class="link" href="igraph-Foreign.html#igraph_read_graph_pajek" title="5.1. igraph_read_graph_pajek — Reads a file in Pajek format."><code class="function">igraph_read_graph_pajek()</code></a>, e.g. the <code class="constant">color</code> vertex attribute
 determines the color (<code class="constant">c</code> in Pajek) parameter.
 
 </p>
@@ -2299,7 +2303,7 @@ line endings when the input file is opened in binary mode. If you
 are using an old version of Pajek, you are on Unix and you are having
 problems reading files written by igraph on a Windows machine, convert the
 line endings manually with a text editor or with <code class="constant">unix2dos</code> or <code class="constant">iconv</code>
-from the command line).
+from the command line.
 
 </p>
 <p>
@@ -2363,7 +2367,7 @@ edge) in the graph if there are attribute handlers installed.
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
   <a class="link" href="igraph-Foreign.html#igraph_read_graph_pajek" title="5.1. igraph_read_graph_pajek — Reads a file in Pajek format."><code class="function">igraph_read_graph_pajek()</code></a> for reading Pajek graphs, <a class="link" href="igraph-Foreign.html#igraph_write_graph_graphml" title="3.2. igraph_write_graph_graphml — Writes the graph to a file in GraphML format."><code class="function">igraph_write_graph_graphml()</code></a> for writing a graph in GraphML format,
-this suites <span class="command"><strong>igraph</strong></span> graphs better.
+this suits <span class="command"><strong>igraph</strong></span> graphs better.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -2386,7 +2390,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="strong"><strong><a class="link" href="igraph-Attributes.html#igraph_set_attribute_table" title="1.2. igraph_set_attribute_table — Attach an attribute table.">igraph_set_attribute_table</a></strong></span>(&amp;igraph_cattribute_table);
 
     <span class="emphasis"><em>/* save a simple ring graph */</em></span>
-    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_ring" title="4.7. igraph_ring — Creates a cycle graph or a path graph.">igraph_ring</a></strong></span>(&amp;g, 10, IGRAPH_DIRECTED, false <span class="emphasis"><em>/* mutual */</em></span>, true <span class="emphasis"><em>/* circular */</em></span>);
+    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_ring" title="4.8. igraph_ring — Creates a cycle graph or a path graph.">igraph_ring</a></strong></span>(&amp;g, 10, IGRAPH_DIRECTED, false <span class="emphasis"><em>/* mutual */</em></span>, true <span class="emphasis"><em>/* circular */</em></span>);
     <span class="strong"><strong><a class="link" href="igraph-Foreign.html#igraph_write_graph_pajek" title="5.2. igraph_write_graph_pajek — Writes a graph to a file in Pajek format.">igraph_write_graph_pajek</a></strong></span>(&amp;g, stdout);
 
     <span class="emphasis"><em>/* add some vertex attributes */</em></span>
@@ -2401,7 +2405,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_strvector_push_back" title="8.8. igraph_strvector_push_back — Adds an element to the back of a string vector.">igraph_strvector_push_back</a></strong></span>(&amp;names, "H");
     <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_strvector_push_back" title="8.8. igraph_strvector_push_back — Adds an element to the back of a string vector.">igraph_strvector_push_back</a></strong></span>(&amp;names, "I");
     <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_strvector_push_back" title="8.8. igraph_strvector_push_back — Adds an element to the back of a string vector.">igraph_strvector_push_back</a></strong></span>(&amp;names, "J");
-    <span class="strong"><strong><a class="link" href="igraph-Attributes.html#SETVASV" title="4.2.24. SETVASV — Set a string vertex attribute for all vertices">SETVASV</a></strong></span>(&amp;g, "name", &amp;names);
+    <span class="strong"><strong><a class="link" href="igraph-Attributes.html#SETVASV" title="4.2.24. SETVASV — Sets a string vertex attribute for all vertices.">SETVASV</a></strong></span>(&amp;g, "name", &amp;names);
     <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_strvector_destroy" title="8.3. igraph_strvector_destroy — Frees the memory allocated for the string vector.">igraph_strvector_destroy</a></strong></span>(&amp;names);
 
     <span class="emphasis"><em>/* save the graph with vertex names */</em></span>
@@ -2418,7 +2422,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_strvector_push_back" title="8.8. igraph_strvector_push_back — Adds an element to the back of a string vector.">igraph_strvector_push_back</a></strong></span>(&amp;names, "escaping\nnewline");
     <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_strvector_push_back" title="8.8. igraph_strvector_push_back — Adds an element to the back of a string vector.">igraph_strvector_push_back</a></strong></span>(&amp;names, "square");
     <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_strvector_push_back" title="8.8. igraph_strvector_push_back — Adds an element to the back of a string vector.">igraph_strvector_push_back</a></strong></span>(&amp;names, "encoding \"quotes\"");
-    <span class="strong"><strong><a class="link" href="igraph-Attributes.html#SETVASV" title="4.2.24. SETVASV — Set a string vertex attribute for all vertices">SETVASV</a></strong></span>(&amp;g, "shape", &amp;names);
+    <span class="strong"><strong><a class="link" href="igraph-Attributes.html#SETVASV" title="4.2.24. SETVASV — Sets a string vertex attribute for all vertices.">SETVASV</a></strong></span>(&amp;g, "shape", &amp;names);
     <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_strvector_destroy" title="8.3. igraph_strvector_destroy — Frees the memory allocated for the string vector.">igraph_strvector_destroy</a></strong></span>(&amp;names);
 
     <span class="emphasis"><em>/* save the graph with escaped shapes */</em></span>
@@ -2465,7 +2469,7 @@ are added as attributes. (If an attribute handler is attached.)
 
 </p>
 <p> Note the specification does not mention whether the
-format is case sensitive or not. For igraph DL files are case
+format is case-sensitive or not. For igraph DL files are case
 sensitive, i.e. <code class="constant">Larry</code> and <code class="constant">larry</code> are not the same.
 
 </p>
@@ -2492,7 +2496,7 @@ sensitive, i.e. <code class="constant">Larry</code> and <code class="constant">l
 <tr>
 <td><p><span class="term"><em class="parameter"><code>directed</code></em>:</span></p></td>
 <td><p>
-  Boolean, whether to create a directed file.
+  Boolean, whether to create a directed graph.
 </p></td>
 </tr>
 </tbody>
@@ -2592,14 +2596,20 @@ igraph_error_t igraph_write_graph_dot(const igraph_t *graph, FILE* outstream);
 
 </p>
 <p>
-DOT is the format used by the widely known GraphViz software, see
-<a class="ulink" href="http://www.graphviz.org" target="_top">http://www.graphviz.org</a> for details. The grammar of the DOT format
-can be found here: <a class="ulink" href="http://www.graphviz.org/doc/info/lang.html" target="_top">http://www.graphviz.org/doc/info/lang.html</a>
+DOT is the format used by the widely known Graphviz software, see
+<a class="ulink" href="https://graphviz.org" target="_top">https://graphviz.org</a> for details. The grammar of the DOT format
+can be found here: <a class="ulink" href="https://graphviz.org/doc/info/lang.html" target="_top">https://graphviz.org/doc/info/lang.html</a>
 
 </p>
 <p>
-This is only a preliminary implementation, no visualization
-information is written.
+Graph, vertex and edge attributes are written as Graphviz attributes
+of the same name, so attributes such as <code class="constant">label</code> or <code class="constant">color</code> control
+the drawing. Boolean attributes are written as 0 or 1, and attributes
+of other non-numeric, non-string types are ignored with a warning.
+NaN values of numeric attributes are not written, so that Graphviz uses
+its defaults for them.
+Graphviz labels vertices with their numeric IDs unless a <code class="constant">label</code>
+attribute is set; the <code class="constant">name</code> attribute is not used for this.
 
 </p>
 <p>
@@ -2732,7 +2742,7 @@ igraph_error_t igraph_write_graph_leda(const igraph_t *graph, FILE *outstream,
 
 
 This function writes a graph to an output stream in LEDA format.
-See <a class="ulink" href="http://www.algorithmic-solutions.info/leda_guide/graphs/leda_native_graph_fileformat.html" target="_top">http://www.algorithmic-solutions.info/leda_guide/graphs/leda_native_graph_fileformat.html</a>
+See <a class="ulink" href="https://www.algorithmic-solutions.info/leda_guide/graphs/leda_native_graph_fileformat.html" target="_top">https://www.algorithmic-solutions.info/leda_guide/graphs/leda_native_graph_fileformat.html</a>
 
 </p>
 <p>
@@ -2807,7 +2817,7 @@ graph.
 <a name="locale-helpers"></a>9. Convenience functions for locale change</h2></div></div></div>
 <div class="toc"><dl class="toc">
 <dt><span class="section"><a href="igraph-Foreign.html#igraph_enter_safelocale">9.1. <code class="function">igraph_enter_safelocale</code> —  Temporarily set the C locale.</a></span></dt>
-<dt><span class="section"><a href="igraph-Foreign.html#igraph_exit_safelocale">9.2. <code class="function">igraph_exit_safelocale</code> —  Temporarily set the C locale.</a></span></dt>
+<dt><span class="section"><a href="igraph-Foreign.html#igraph_exit_safelocale">9.2. <code class="function">igraph_exit_safelocale</code> —  Restore the original locale.</a></span></dt>
 </dl></div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
@@ -2826,7 +2836,7 @@ igraph_error_t igraph_enter_safelocale(igraph_safelocale_t *loc);
 igraph's foreign format readers and writers require a locale that uses a
 decimal point instead of a decimal comma. This is a convenience function
 that temporarily sets the C locale so that readers and writers would work
-correctly. It <span class="emphasis"><em>must</em></span> be paired with a call to <a class="link" href="igraph-Foreign.html#igraph_exit_safelocale" title="9.2. igraph_exit_safelocale — Temporarily set the C locale."><code class="function">igraph_exit_safelocale()</code></a>,
+correctly. It <span class="emphasis"><em>must</em></span> be paired with a call to <a class="link" href="igraph-Foreign.html#igraph_exit_safelocale" title="9.2. igraph_exit_safelocale — Restore the original locale."><code class="function">igraph_exit_safelocale()</code></a>,
 otherwise a memory leak will occur.
 
 </p>
@@ -2859,7 +2869,7 @@ be done unless the locale has been changed away from the default.
 <td><p>
   Pointer to a variable of type <code class="constant">igraph_safelocale_t</code>. The current
     locale will be stored here, so that it can be restored using
-    <a class="link" href="igraph-Foreign.html#igraph_exit_safelocale" title="9.2. igraph_exit_safelocale — Temporarily set the C locale."><code class="function">igraph_exit_safelocale()</code></a>.
+    <a class="link" href="igraph-Foreign.html#igraph_exit_safelocale" title="9.2. igraph_exit_safelocale — Restore the original locale."><code class="function">igraph_exit_safelocale()</code></a>.
 </p></td>
 </tr></tbody>
 </table></div>
@@ -2930,7 +2940,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
         <span class="strong"><strong>abort</strong></span>();
     }
     <span class="strong"><strong><a class="link" href="igraph-Foreign.html#igraph_write_graph_gml" title="4.2. igraph_write_graph_gml — Write the graph to a stream in GML format.">igraph_write_graph_gml</a></strong></span>(&amp;graph, stdout, IGRAPH_WRITE_GML_DEFAULT_SW, NULL, "");
-    <span class="strong"><strong><a class="link" href="igraph-Foreign.html#igraph_exit_safelocale" title="9.2. igraph_exit_safelocale — Temporarily set the C locale.">igraph_exit_safelocale</a></strong></span>(&amp;loc);
+    <span class="strong"><strong><a class="link" href="igraph-Foreign.html#igraph_exit_safelocale" title="9.2. igraph_exit_safelocale — Restore the original locale.">igraph_exit_safelocale</a></strong></span>(&amp;loc);
 
     <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;graph);
 
@@ -2947,7 +2957,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_exit_safelocale"></a>9.2. <code class="function">igraph_exit_safelocale</code> —  Temporarily set the C locale.</h3></div></div></div>
+<a name="igraph_exit_safelocale"></a>9.2. <code class="function">igraph_exit_safelocale</code> —  Restore the original locale.</h3></div></div></div>
 <a class="indexterm" name="id-1.32.13.3.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">

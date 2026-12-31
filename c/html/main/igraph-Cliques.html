@@ -42,8 +42,8 @@ to cliques and independent vertex sets.
 <dt><span class="section"><a href="igraph-Cliques.html#igraph_clique_handler_t">1.6. <code class="function">igraph_clique_handler_t</code> —  Type of clique handler functions.</a></span></dt>
 <dt><span class="section"><a href="igraph-Cliques.html#igraph_largest_cliques">1.7. <code class="function">igraph_largest_cliques</code> —  Finds the largest clique(s) in a graph.</a></span></dt>
 <dt><span class="section"><a href="igraph-Cliques.html#igraph_maximal_cliques">1.8. <code class="function">igraph_maximal_cliques</code> —  Finds all maximal cliques in a graph.</a></span></dt>
-<dt><span class="section"><a href="igraph-Cliques.html#igraph_maximal_cliques_count">1.9. <code class="function">igraph_maximal_cliques_count</code> —  Count the number of maximal cliques in a graph.</a></span></dt>
-<dt><span class="section"><a href="igraph-Cliques.html#igraph_maximal_cliques_file">1.10. <code class="function">igraph_maximal_cliques_file</code> —  Find maximal cliques and write them to a file.</a></span></dt>
+<dt><span class="section"><a href="igraph-Cliques.html#igraph_maximal_cliques_count">1.9. <code class="function">igraph_maximal_cliques_count</code> —  Counts the number of maximal cliques in a graph.</a></span></dt>
+<dt><span class="section"><a href="igraph-Cliques.html#igraph_maximal_cliques_file">1.10. <code class="function">igraph_maximal_cliques_file</code> —  Finds maximal cliques and writes them to a file.</a></span></dt>
 <dt><span class="section"><a href="igraph-Cliques.html#igraph_maximal_cliques_subset">1.11. <code class="function">igraph_maximal_cliques_subset</code> —  Maximal cliques for a subset of initial vertices.</a></span></dt>
 <dt><span class="section"><a href="igraph-Cliques.html#igraph_maximal_cliques_hist">1.12. <code class="function">igraph_maximal_cliques_hist</code> —  Counts the number of maximal cliques of each size in a graph.</a></span></dt>
 <dt><span class="section"><a href="igraph-Cliques.html#igraph_maximal_cliques_callback">1.13. <code class="function">igraph_maximal_cliques_callback</code> —  Finds maximal cliques in a graph and calls a function for each one.</a></span></dt>
@@ -65,7 +65,8 @@ igraph_error_t igraph_is_complete(const igraph_t *graph, igraph_bool_t *res);
 
 
 A graph is considered complete if all pairs of different vertices are
-adjacent.
+adjacent. In directed graphs, each pair must be connected in both directions.
+Multi-edges and self-loops are ignored.
 
 </p>
 <p>
@@ -134,6 +135,7 @@ igraph_error_t igraph_is_clique(const igraph_t *graph, igraph_vs_t candidate,
 
 Tests if all pairs within a set of vertices are adjacent, i.e. whether they
 form a clique. An empty set and singleton set are considered to be a clique.
+Multi-edges and self-loops are ignored.
 
 </p>
 <p><b>Arguments: </b>
@@ -160,6 +162,8 @@ form a clique. An empty set and singleton set are considered to be a clique.
 <td><p><span class="term"><em class="parameter"><code>directed</code></em>:</span></p></td>
 <td><p>
   Whether to take edge directions into account in directed graphs.
+   If true, each pair of vertices must be connected in both directions. If false,
+   a connection in either direction is sufficient. Ignored in undirected graphs.
 </p></td>
 </tr>
 <tr>
@@ -240,7 +244,7 @@ use <a class="link" href="igraph-Cliques.html#igraph_clique_number" title="1.14.
 </p>
 <p>The current implementation of this function
 uses version 1.21 of the Cliquer library by Sampo Niskanen and
-Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliquer.html" target="_top">http://users.aalto.fi/~pat/cliquer.html</a>
+Patric R. J. Östergård, <a class="ulink" href="https://users.aalto.fi/~pat/cliquer.html" target="_top">https://users.aalto.fi/~pat/cliquer.html</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -282,7 +286,7 @@ Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliq
 <td><p><span class="term"><em class="parameter"><code>max_results</code></em>:</span></p></td>
 <td><p>
   At most this many cliques will be recorded. If
-  negative, or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
+  negative or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
 </p></td>
 </tr>
 </tbody>
@@ -320,7 +324,7 @@ Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliq
 </table></div>
 <p>
 
-Time complexity: Exponential
+Time complexity: Exponential.
 
 </p>
 <div class="hideshow" onClick="toggle(this, event)">
@@ -483,7 +487,7 @@ Cliques are fully connected subgraphs of a graph.
 </p>
 <p>The current implementation of this function
 uses version 1.21 of the Cliquer library by Sampo Niskanen and
-Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliquer.html" target="_top">http://users.aalto.fi/~pat/cliquer.html</a>
+Patric R. J. Östergård, <a class="ulink" href="https://users.aalto.fi/~pat/cliquer.html" target="_top">https://users.aalto.fi/~pat/cliquer.html</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -505,7 +509,7 @@ Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliq
 <td><p>
   Pointer to an initialized vector. The result will be stored
 here. The first element will store the number of size-1 cliques, the second
-element the number of size-2 cliques, etc.  For cliques smaller than <em class="parameter"><code>min_size</code></em>,
+element the number of size-2 cliques, etc. For cliques smaller than <em class="parameter"><code>min_size</code></em>,
 zero counts will be returned.
 </p></td>
 </tr>
@@ -552,13 +556,13 @@ zero counts will be returned.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Cliques.html#igraph_cliques" title="1.3. igraph_cliques — Finds all or some cliques in a graph."><code class="function">igraph_cliques()</code></a> and <a class="link" href="igraph-Cliques.html#igraph_cliques_callback" title="1.5. igraph_cliques_callback — Calls a function for each clique in the graph."><code class="function">igraph_cliques_callback()</code></a>
+  <a class="link" href="igraph-Cliques.html#igraph_cliques" title="1.3. igraph_cliques — Finds all or some cliques in a graph."><code class="function">igraph_cliques()</code></a> and <a class="link" href="igraph-Cliques.html#igraph_cliques_callback" title="1.5. igraph_cliques_callback — Calls a function for each clique in the graph."><code class="function">igraph_cliques_callback()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
 <p>
 
-Time complexity: Exponential
+Time complexity: Exponential.
 
  
 </p>
@@ -584,14 +588,15 @@ igraph_error_t igraph_cliques_callback(const igraph_t *graph,
 Cliques are fully connected subgraphs of a graph. This function
 enumerates all cliques within the given size range and calls
 <em class="parameter"><code>cliquehandler_fn</code></em> for each of them. The cliques are passed to the
-callback function as a pointer to an <a class="link" href="igraph-Data-structures.html#igraph_vector_t" title="2.1.  About igraph_vector_t objects"><code class="function">igraph_vector_int_t</code></a>.  Destroying and
-freeing this vector is left up to the user.  Use <a class="link" href="igraph-Data-structures.html#igraph_vector_destroy" title="2.2.5. igraph_vector_destroy — Destroys a vector object."><code class="function">igraph_vector_int_destroy()</code></a>
-to destroy it first, then free it using <a class="link" href="igraph-Memory.html#igraph_free" title="2.4. igraph_free — Deallocates memory that was allocated by igraph functions."><code class="function">igraph_free()</code></a>.
+callback function as a pointer to an <a class="link" href="igraph-Data-structures.html#igraph_vector_t" title="2.1.  About igraph_vector_t objects"><code class="function">igraph_vector_int_t</code></a>. The vector is
+owned by the clique search routine, so the callback must not destroy or free it.
+To keep a clique after the callback returns, make a copy of the vector using
+<a class="link" href="igraph-Data-structures.html#igraph_vector_init_copy" title="2.2.3. igraph_vector_init_copy — Initializes a vector from another vector object (constructor)."><code class="function">igraph_vector_int_init_copy()</code></a>.
 
 </p>
 <p>The current implementation of this function
 uses version 1.21 of the Cliquer library by Sampo Niskanen and
-Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliquer.html" target="_top">http://users.aalto.fi/~pat/cliquer.html</a>
+Patric R. J. Östergård, <a class="ulink" href="https://users.aalto.fi/~pat/cliquer.html" target="_top">https://users.aalto.fi/~pat/cliquer.html</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -664,13 +669,13 @@ Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliq
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Cliques.html#igraph_cliques" title="1.3. igraph_cliques — Finds all or some cliques in a graph."><code class="function">igraph_cliques()</code></a>
+  <a class="link" href="igraph-Cliques.html#igraph_cliques" title="1.3. igraph_cliques — Finds all or some cliques in a graph."><code class="function">igraph_cliques()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
 <p>
 
-Time complexity: Exponential
+Time complexity: Exponential.
 
  
 </p>
@@ -701,9 +706,9 @@ See the details at the documentation of <a class="link" href="igraph-Cliques.htm
 <td><p><span class="term"><em class="parameter"><code>clique</code></em>:</span></p></td>
 <td><p>
   The current clique. The clique is owned by the clique search
-  routine. You do not need to destroy or free it if you do not want to store
-  it; however, if you want to hold on to it for a longer period of time, you
-  need to make a copy of it on your own and store the copy itself.
+  routine and must not be modified, destroyed or freed. If you want to hold
+  on to it after the handler returns, you need to make a copy of it on your
+  own and store the copy itself.
 </p></td>
 </tr>
 <tr>
@@ -821,13 +826,13 @@ these two versions.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Cliques.html#igraph_cliques" title="1.3. igraph_cliques — Finds all or some cliques in a graph."><code class="function">igraph_cliques()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_maximal_cliques" title="1.8. igraph_maximal_cliques — Finds all maximal cliques in a graph."><code class="function">igraph_maximal_cliques()</code></a>
+  <a class="link" href="igraph-Cliques.html#igraph_cliques" title="1.3. igraph_cliques — Finds all or some cliques in a graph."><code class="function">igraph_cliques()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_maximal_cliques" title="1.8. igraph_maximal_cliques — Finds all maximal cliques in a graph."><code class="function">igraph_maximal_cliques()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
 <p>
 
-Time complexity: O(3^(|V|/3)) worst case.
+Time complexity: O(3^(|V|/3)) in the worst case.
  
 </p>
 </div>
@@ -872,7 +877,7 @@ Reference:
 David Eppstein, Maarten Löffler, Darren Strash:
 Listing All Maximal Cliques in Sparse Graphs in Near-Optimal Time.
 Algorithms and Computation, Lecture Notes in Computer Science,
-volume 6506, pp 403-414 (2010).
+volume 6506, pp. 403–414 (2010).
 <a class="ulink" href="https://doi.org/10.1007/978-3-642-17517-6_36" target="_top">https://doi.org/10.1007/978-3-642-17517-6_36</a>
 <a class="ulink" href="https://arxiv.org/abs/1006.5440" target="_top">https://arxiv.org/abs/1006.5440</a>
 
@@ -894,7 +899,7 @@ volume 6506, pp 403-414 (2010).
 <tr>
 <td><p><span class="term"><em class="parameter"><code>res</code></em>:</span></p></td>
 <td><p>
-  Pointer to list of integer vectors. The maximal cliques
+  Pointer to a list of integer vectors. The maximal cliques
   will be returned here as vectors of vertex IDs. Note that vertices
   of a clique may be returned in arbitrary order.
 </p></td>
@@ -917,7 +922,7 @@ volume 6506, pp 403-414 (2010).
 <td><p><span class="term"><em class="parameter"><code>max_results</code></em>:</span></p></td>
 <td><p>
   At most this many cliques will be recorded. If
-  negative, or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
+  negative or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
 </p></td>
 </tr>
 </tbody>
@@ -958,8 +963,8 @@ independent sets, which are cliques of the complement graph;
 </table></div>
 <p>
 
-Time complexity: O(d(n-d)3^(d/3)) worst case, d is the degeneracy
-of the graph, this is typically small for sparse graphs.
+Time complexity: O(d(n-d)3^(d/3)) in the worst case, where d is the
+degeneracy of the graph, which is typically small for sparse graphs.
 
 </p>
 <div class="hideshow" onClick="toggle(this, event)">
@@ -982,14 +987,15 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="strong"><strong><a class="link" href="igraph-Cliques.html#igraph_maximal_cliques" title="1.8. igraph_maximal_cliques — Finds all maximal cliques in a graph.">igraph_maximal_cliques</a></strong></span>(&amp;g, &amp;<a class="link" href="igraph-Cliques.html#cliques" title="1. Cliques">cliques</a>, <span class="emphasis"><em>/*min_size=*/</em></span> <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'>IGRAPH_UNLIMITED</a>,
                            <span class="emphasis"><em>/*max_size=*/</em></span> <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'>IGRAPH_UNLIMITED</a>,
                            <span class="emphasis"><em>/*max_results=*/</em></span> <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'>IGRAPH_UNLIMITED</a>);
-    <span class="strong"><strong><a class="link" href="igraph-Cliques.html#igraph_maximal_cliques_count" title="1.9. igraph_maximal_cliques_count — Count the number of maximal cliques in a graph.">igraph_maximal_cliques_count</a></strong></span>(&amp;g, &amp;no, <span class="emphasis"><em>/*min_size=*/</em></span> <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'>IGRAPH_UNLIMITED</a>,
+    <span class="strong"><strong><a class="link" href="igraph-Cliques.html#igraph_maximal_cliques_count" title="1.9. igraph_maximal_cliques_count — Counts the number of maximal cliques in a graph.">igraph_maximal_cliques_count</a></strong></span>(&amp;g, &amp;no, <span class="emphasis"><em>/*min_size=*/</em></span> <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'>IGRAPH_UNLIMITED</a>,
                                  <span class="emphasis"><em>/*max_size=*/</em></span> <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'>IGRAPH_UNLIMITED</a>);
 
     <span class="strong"><strong>if</strong></span> (no != <span class="strong"><strong>igraph_vector_int_list_size</strong></span>(&amp;<a class="link" href="igraph-Cliques.html#cliques" title="1. Cliques">cliques</a>)) {
         <span class="strong"><strong>return</strong></span> 1;
     }
 
-    <span class="strong"><strong>for</strong></span> (igraph_int_t i = 0; i &lt; <span class="strong"><strong>igraph_vector_int_list_size</strong></span>(&amp;<a class="link" href="igraph-Cliques.html#cliques" title="1. Cliques">cliques</a>); i++) {
+    <span class="strong"><strong>const</strong></span> igraph_int_t clique_count = <span class="strong"><strong>igraph_vector_int_list_size</strong></span>(&amp;<a class="link" href="igraph-Cliques.html#cliques" title="1. Cliques">cliques</a>);
+    <span class="strong"><strong>for</strong></span> (igraph_int_t i = 0; i &lt; clique_count; i++) {
         igraph_vector_int_t *v = <span class="strong"><strong>igraph_vector_int_list_get_ptr</strong></span>(&amp;<a class="link" href="igraph-Cliques.html#cliques" title="1. Cliques">cliques</a>, i);
         <span class="strong"><strong>igraph_vector_int_print</strong></span>(v);
     }
@@ -1010,7 +1016,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_maximal_cliques_count"></a>1.9. <code class="function">igraph_maximal_cliques_count</code> —  Count the number of maximal cliques in a graph.</h3></div></div></div>
+<a name="igraph_maximal_cliques_count"></a>1.9. <code class="function">igraph_maximal_cliques_count</code> —  Counts the number of maximal cliques in a graph.</h3></div></div></div>
 <a class="indexterm" name="id-1.20.3.10.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
@@ -1098,8 +1104,8 @@ See <a class="link" href="igraph-Cliques.html#igraph_maximal_cliques" title="1.8
 </table></div>
 <p>
 
-Time complexity: O(d(n-d)3^(d/3)) worst case, d is the degeneracy
-of the graph, this is typically small for sparse graphs.
+Time complexity: O(d(n-d)3^(d/3)) in the worst case, where d is the
+degeneracy of the graph, which is typically small for sparse graphs.
 
 </p>
 <div class="hideshow" onClick="toggle(this, event)">
@@ -1122,14 +1128,15 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="strong"><strong><a class="link" href="igraph-Cliques.html#igraph_maximal_cliques" title="1.8. igraph_maximal_cliques — Finds all maximal cliques in a graph.">igraph_maximal_cliques</a></strong></span>(&amp;g, &amp;<a class="link" href="igraph-Cliques.html#cliques" title="1. Cliques">cliques</a>, <span class="emphasis"><em>/*min_size=*/</em></span> <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'>IGRAPH_UNLIMITED</a>,
                            <span class="emphasis"><em>/*max_size=*/</em></span> <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'>IGRAPH_UNLIMITED</a>,
                            <span class="emphasis"><em>/*max_results=*/</em></span> <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'>IGRAPH_UNLIMITED</a>);
-    <span class="strong"><strong><a class="link" href="igraph-Cliques.html#igraph_maximal_cliques_count" title="1.9. igraph_maximal_cliques_count — Count the number of maximal cliques in a graph.">igraph_maximal_cliques_count</a></strong></span>(&amp;g, &amp;no, <span class="emphasis"><em>/*min_size=*/</em></span> <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'>IGRAPH_UNLIMITED</a>,
+    <span class="strong"><strong><a class="link" href="igraph-Cliques.html#igraph_maximal_cliques_count" title="1.9. igraph_maximal_cliques_count — Counts the number of maximal cliques in a graph.">igraph_maximal_cliques_count</a></strong></span>(&amp;g, &amp;no, <span class="emphasis"><em>/*min_size=*/</em></span> <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'>IGRAPH_UNLIMITED</a>,
                                  <span class="emphasis"><em>/*max_size=*/</em></span> <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'>IGRAPH_UNLIMITED</a>);
 
     <span class="strong"><strong>if</strong></span> (no != <span class="strong"><strong>igraph_vector_int_list_size</strong></span>(&amp;<a class="link" href="igraph-Cliques.html#cliques" title="1. Cliques">cliques</a>)) {
         <span class="strong"><strong>return</strong></span> 1;
     }
 
-    <span class="strong"><strong>for</strong></span> (igraph_int_t i = 0; i &lt; <span class="strong"><strong>igraph_vector_int_list_size</strong></span>(&amp;<a class="link" href="igraph-Cliques.html#cliques" title="1. Cliques">cliques</a>); i++) {
+    <span class="strong"><strong>const</strong></span> igraph_int_t clique_count = <span class="strong"><strong>igraph_vector_int_list_size</strong></span>(&amp;<a class="link" href="igraph-Cliques.html#cliques" title="1. Cliques">cliques</a>);
+    <span class="strong"><strong>for</strong></span> (igraph_int_t i = 0; i &lt; clique_count; i++) {
         igraph_vector_int_t *v = <span class="strong"><strong>igraph_vector_int_list_get_ptr</strong></span>(&amp;<a class="link" href="igraph-Cliques.html#cliques" title="1. Cliques">cliques</a>, i);
         <span class="strong"><strong>igraph_vector_int_print</strong></span>(v);
     }
@@ -1150,7 +1157,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_maximal_cliques_file"></a>1.10. <code class="function">igraph_maximal_cliques_file</code> —  Find maximal cliques and write them to a file.</h3></div></div></div>
+<a name="igraph_maximal_cliques_file"></a>1.10. <code class="function">igraph_maximal_cliques_file</code> —  Finds maximal cliques and writes them to a file.</h3></div></div></div>
 <a class="indexterm" name="id-1.20.3.11.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
@@ -1167,8 +1174,8 @@ igraph_error_t igraph_maximal_cliques_file(
 
 
 This function enumerates all maximal cliques within a size range
-and writes them to file. See <a class="link" href="igraph-Cliques.html#igraph_maximal_cliques" title="1.8. igraph_maximal_cliques — Finds all maximal cliques in a graph."><code class="function">igraph_maximal_cliques()</code></a> for
-details
+and writes them to a file. See <a class="link" href="igraph-Cliques.html#igraph_maximal_cliques" title="1.8. igraph_maximal_cliques — Finds all maximal cliques in a graph."><code class="function">igraph_maximal_cliques()</code></a> for
+details.
 
 </p>
 <p><b>Arguments: </b>
@@ -1188,7 +1195,7 @@ details
 <tr>
 <td><p><span class="term"><em class="parameter"><code>outfile</code></em>:</span></p></td>
 <td><p>
-  Pointer to the output file, it should be writable.
+  Pointer to the output file, which should be writable.
 </p></td>
 </tr>
 <tr>
@@ -1209,7 +1216,7 @@ details
 <td><p><span class="term"><em class="parameter"><code>max_results</code></em>:</span></p></td>
 <td><p>
   At most this many cliques will be output. If
-  negative, or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
+  negative or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
 </p></td>
 </tr>
 </tbody>
@@ -1247,8 +1254,8 @@ details
 </table></div>
 <p>
 
-Time complexity: O(d(n-d)3^(d/3)) worst case, d is the degeneracy
-of the graph, this is typically small for sparse graphs.*
+Time complexity: O(d(n-d)3^(d/3)) in the worst case, where d is the
+degeneracy of the graph, which is typically small for sparse graphs.
 
  
 </p>
@@ -1272,7 +1279,7 @@ igraph_error_t igraph_maximal_cliques_subset(
 
 
 This function enumerates all maximal cliques for a subset of initial
-vertices and writes them to file. See <a class="link" href="igraph-Cliques.html#igraph_maximal_cliques" title="1.8. igraph_maximal_cliques — Finds all maximal cliques in a graph."><code class="function">igraph_maximal_cliques()</code></a>
+vertices and writes them to a file. See <a class="link" href="igraph-Cliques.html#igraph_maximal_cliques" title="1.8. igraph_maximal_cliques — Finds all maximal cliques in a graph."><code class="function">igraph_maximal_cliques()</code></a>
 for details.
 
 </p>
@@ -1336,7 +1343,7 @@ for details.
 <td><p><span class="term"><em class="parameter"><code>max_results</code></em>:</span></p></td>
 <td><p>
   At most this many cliques will be recorded. If
-  negative, or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
+  negative or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
 </p></td>
 </tr>
 </tbody>
@@ -1374,8 +1381,8 @@ for details.
 </table></div>
 <p>
 
-Time complexity: O(d(n-d)3^(d/3)) worst case, d is the degeneracy
-of the graph, this is typically small for sparse graphs.
+Time complexity: O(d(n-d)3^(d/3)) in the worst case, where d is the
+degeneracy of the graph, which is typically small for sparse graphs.
 
  
 </p>
@@ -1473,8 +1480,8 @@ For cliques smaller than <em class="parameter"><code>min_size</code></em>, zero 
 </table></div>
 <p>
 
-Time complexity: O(d(n-d)3^(d/3)) worst case, d is the degeneracy
-of the graph, this is typically small for sparse graphs.
+Time complexity: O(d(n-d)3^(d/3)) in the worst case, where d is the
+degeneracy of the graph, which is typically small for sparse graphs.
 
  
 </p>
@@ -1499,7 +1506,7 @@ igraph_error_t igraph_maximal_cliques_callback(
 This function enumerates all maximal cliques within the given size range
 and calls <em class="parameter"><code>cliquehandler_fn</code></em> for each of them. The cliques are passed to the
 callback function as a pointer to an <a class="link" href="igraph-Data-structures.html#igraph_vector_t" title="2.1.  About igraph_vector_t objects"><code class="function">igraph_vector_int_t</code></a>. The vector is
-owned by the maximal clique search routine so users are expected to make a
+owned by the maximal clique search routine, so users are expected to make a
 copy of the vector using <a class="link" href="igraph-Data-structures.html#igraph_vector_init_copy" title="2.2.3. igraph_vector_init_copy — Initializes a vector from another vector object (constructor)."><code class="function">igraph_vector_int_init_copy()</code></a> if they want to
 hold on to it.
 
@@ -1519,19 +1526,6 @@ hold on to it.
 </p></td>
 </tr>
 <tr>
-<td><p><span class="term"><em class="parameter"><code>cliquehandler_fn</code></em>:</span></p></td>
-<td><p>
-  Callback function to be called for each clique.
-See also <a class="link" href="igraph-Cliques.html#igraph_clique_handler_t" title="1.6. igraph_clique_handler_t — Type of clique handler functions."><code class="function">igraph_clique_handler_t</code></a>.
-</p></td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>arg</code></em>:</span></p></td>
-<td><p>
-  Extra argument to supply to <em class="parameter"><code>cliquehandler_fn</code></em>.
-</p></td>
-</tr>
-<tr>
 <td><p><span class="term"><em class="parameter"><code>min_size</code></em>:</span></p></td>
 <td><p>
   Integer giving the minimum size of the cliques to be
@@ -1543,6 +1537,19 @@ See also <a class="link" href="igraph-Cliques.html#igraph_clique_handler_t" titl
 <td><p>
   Integer giving the maximum size of the cliques to be
   returned. If negative or zero, no upper bound will be used.
+</p></td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>cliquehandler_fn</code></em>:</span></p></td>
+<td><p>
+  Callback function to be called for each clique.
+See also <a class="link" href="igraph-Cliques.html#igraph_clique_handler_t" title="1.6. igraph_clique_handler_t — Type of clique handler functions."><code class="function">igraph_clique_handler_t</code></a>.
+</p></td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>arg</code></em>:</span></p></td>
+<td><p>
+  Extra argument to supply to <em class="parameter"><code>cliquehandler_fn</code></em>.
 </p></td>
 </tr>
 </tbody>
@@ -1580,8 +1587,8 @@ See also <a class="link" href="igraph-Cliques.html#igraph_clique_handler_t" titl
 </table></div>
 <p>
 
-Time complexity: O(d(n-d)3^(d/3)) worst case, d is the degeneracy
-of the graph, this is typically small for sparse graphs.
+Time complexity: O(d(n-d)3^(d/3)) in the worst case, where d is the
+degeneracy of the graph, which is typically small for sparse graphs.
 
  
 </p>
@@ -1628,7 +1635,7 @@ track of the size of the largest clique that was found.
 <td><p><span class="term"><em class="parameter"><code>no</code></em>:</span></p></td>
 <td><p>
   The clique number will be returned to the <code class="constant">igraph_int_t</code>
-  pointed by this variable.
+  pointed to by this variable.
 </p></td>
 </tr>
 </tbody>
@@ -1666,7 +1673,7 @@ track of the size of the largest clique that was found.
 </table></div>
 <p>
 
-Time complexity: O(3^(|V|/3)) worst case.
+Time complexity: O(3^(|V|/3)) in the worst case.
  
 </p>
 </div>
@@ -1675,13 +1682,13 @@ Time complexity: O(3^(|V|/3)) worst case.
 <div class="titlepage"><div><div><h2 class="title" style="clear: both">
 <a name="weighted-cliques"></a>2. Weighted cliques</h2></div></div></div>
 <div class="toc"><dl class="toc">
-<dt><span class="section"><a href="igraph-Cliques.html#igraph_weighted_cliques">2.1. <code class="function">igraph_weighted_cliques</code> —  Finds all cliques in a given weight range in a vertex weighted graph.</a></span></dt>
-<dt><span class="section"><a href="igraph-Cliques.html#igraph_largest_weighted_cliques">2.2. <code class="function">igraph_largest_weighted_cliques</code> —  Finds the largest weight clique(s) in a graph.</a></span></dt>
-<dt><span class="section"><a href="igraph-Cliques.html#igraph_weighted_clique_number">2.3. <code class="function">igraph_weighted_clique_number</code> —  Finds the weight of the largest weight clique in the graph.</a></span></dt>
+<dt><span class="section"><a href="igraph-Cliques.html#igraph_weighted_cliques">2.1. <code class="function">igraph_weighted_cliques</code> —  Finds all cliques in a given weight range in a vertex-weighted graph.</a></span></dt>
+<dt><span class="section"><a href="igraph-Cliques.html#igraph_largest_weighted_cliques">2.2. <code class="function">igraph_largest_weighted_cliques</code> —  Finds the maximum-weight clique(s) in a graph.</a></span></dt>
+<dt><span class="section"><a href="igraph-Cliques.html#igraph_weighted_clique_number">2.3. <code class="function">igraph_weighted_clique_number</code> —  Finds the weight of the maximum-weight clique in the graph.</a></span></dt>
 </dl></div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_weighted_cliques"></a>2.1. <code class="function">igraph_weighted_cliques</code> —  Finds all cliques in a given weight range in a vertex weighted graph.</h3></div></div></div>
+<a name="igraph_weighted_cliques"></a>2.1. <code class="function">igraph_weighted_cliques</code> —  Finds all cliques in a given weight range in a vertex-weighted graph.</h3></div></div></div>
 <a class="indexterm" name="id-1.20.4.2.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
@@ -1712,7 +1719,7 @@ Only positive integer vertex weights are supported.
 <p>
 The current implementation of this function
 uses version 1.21 of the Cliquer library by Sampo Niskanen and
-Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliquer.html" target="_top">http://users.aalto.fi/~pat/cliquer.html</a>
+Patric R. J. Östergård, <a class="ulink" href="https://users.aalto.fi/~pat/cliquer.html" target="_top">https://users.aalto.fi/~pat/cliquer.html</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -1747,7 +1754,7 @@ Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliq
 <tr>
 <td><p><span class="term"><em class="parameter"><code>maximal</code></em>:</span></p></td>
 <td><p>
-  If true, only maximal cliques will be returned
+  If true, only maximal cliques will be returned.
 </p></td>
 </tr>
 <tr>
@@ -1768,7 +1775,7 @@ Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliq
 <td><p><span class="term"><em class="parameter"><code>max_results</code></em>:</span></p></td>
 <td><p>
   At most this many cliques will be recorded. If
-  negative, or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
+  negative or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
 </p></td>
 </tr>
 </tbody>
@@ -1800,20 +1807,20 @@ Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliq
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Cliques.html#igraph_cliques" title="1.3. igraph_cliques — Finds all or some cliques in a graph."><code class="function">igraph_cliques()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_maximal_cliques" title="1.8. igraph_maximal_cliques — Finds all maximal cliques in a graph."><code class="function">igraph_maximal_cliques()</code></a>
+  <a class="link" href="igraph-Cliques.html#igraph_cliques" title="1.3. igraph_cliques — Finds all or some cliques in a graph."><code class="function">igraph_cliques()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_maximal_cliques" title="1.8. igraph_maximal_cliques — Finds all maximal cliques in a graph."><code class="function">igraph_maximal_cliques()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
 <p>
 
-Time complexity: Exponential
+Time complexity: Exponential.
 
  
 </p>
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_largest_weighted_cliques"></a>2.2. <code class="function">igraph_largest_weighted_cliques</code> —  Finds the largest weight clique(s) in a graph.</h3></div></div></div>
+<a name="igraph_largest_weighted_cliques"></a>2.2. <code class="function">igraph_largest_weighted_cliques</code> —  Finds the maximum-weight clique(s) in a graph.</h3></div></div></div>
 <a class="indexterm" name="id-1.20.4.3.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
@@ -1837,7 +1844,7 @@ Only positive integer vertex weights are supported.
 <p>
 The current implementation of this function
 uses version 1.21 of the Cliquer library by Sampo Niskanen and
-Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliquer.html" target="_top">http://users.aalto.fi/~pat/cliquer.html</a>
+Patric R. J. Östergård, <a class="ulink" href="https://users.aalto.fi/~pat/cliquer.html" target="_top">https://users.aalto.fi/~pat/cliquer.html</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -1898,19 +1905,19 @@ Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliq
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Cliques.html#igraph_weighted_cliques" title="2.1. igraph_weighted_cliques — Finds all cliques in a given weight range in a vertex weighted graph."><code class="function">igraph_weighted_cliques()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_weighted_clique_number" title="2.3. igraph_weighted_clique_number — Finds the weight of the largest weight clique in the graph."><code class="function">igraph_weighted_clique_number()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_largest_cliques" title="1.7. igraph_largest_cliques — Finds the largest clique(s) in a graph."><code class="function">igraph_largest_cliques()</code></a>
+  <a class="link" href="igraph-Cliques.html#igraph_weighted_cliques" title="2.1. igraph_weighted_cliques — Finds all cliques in a given weight range in a vertex-weighted graph."><code class="function">igraph_weighted_cliques()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_weighted_clique_number" title="2.3. igraph_weighted_clique_number — Finds the weight of the maximum-weight clique in the graph."><code class="function">igraph_weighted_clique_number()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_largest_cliques" title="1.7. igraph_largest_cliques — Finds the largest clique(s) in a graph."><code class="function">igraph_largest_cliques()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
 <p>
 
-Time complexity: TODO
+Time complexity: TODO.
  
 </p>
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_weighted_clique_number"></a>2.3. <code class="function">igraph_weighted_clique_number</code> —  Finds the weight of the largest weight clique in the graph.</h3></div></div></div>
+<a name="igraph_weighted_clique_number"></a>2.3. <code class="function">igraph_weighted_clique_number</code> —  Finds the weight of the maximum-weight clique in the graph.</h3></div></div></div>
 <a class="indexterm" name="id-1.20.4.4.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
@@ -1924,7 +1931,7 @@ igraph_error_t igraph_weighted_clique_number(const igraph_t *graph,
 
 
 The weight of a clique is the sum of the weights of its vertices.
-This function finds the weight of the largest weight clique.
+This function finds the weight of the maximum-weight clique.
 
 </p>
 <p>
@@ -1934,7 +1941,7 @@ Only positive integer vertex weights are supported.
 <p>
 The current implementation of this function
 uses version 1.21 of the Cliquer library by Sampo Niskanen and
-Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliquer.html" target="_top">http://users.aalto.fi/~pat/cliquer.html</a>
+Patric R. J. Östergård, <a class="ulink" href="https://users.aalto.fi/~pat/cliquer.html" target="_top">https://users.aalto.fi/~pat/cliquer.html</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -1995,13 +2002,13 @@ Patric R. J. Östergård, <a class="ulink" href="http://users.aalto.fi/~pat/cliq
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Cliques.html#igraph_weighted_cliques" title="2.1. igraph_weighted_cliques — Finds all cliques in a given weight range in a vertex weighted graph."><code class="function">igraph_weighted_cliques()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_largest_weighted_cliques" title="2.2. igraph_largest_weighted_cliques — Finds the largest weight clique(s) in a graph."><code class="function">igraph_largest_weighted_cliques()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_clique_number" title="1.14. igraph_clique_number — Finds the clique number of the graph."><code class="function">igraph_clique_number()</code></a>
+  <a class="link" href="igraph-Cliques.html#igraph_weighted_cliques" title="2.1. igraph_weighted_cliques — Finds all cliques in a given weight range in a vertex-weighted graph."><code class="function">igraph_weighted_cliques()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_largest_weighted_cliques" title="2.2. igraph_largest_weighted_cliques — Finds the maximum-weight clique(s) in a graph."><code class="function">igraph_largest_weighted_cliques()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_clique_number" title="1.14. igraph_clique_number — Finds the clique number of the graph."><code class="function">igraph_clique_number()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
 <p>
 
-Time complexity: TODO
+Time complexity: TODO.
 
  
 </p>
@@ -2033,9 +2040,10 @@ igraph_error_t igraph_is_independent_vertex_set(const igraph_t *graph, igraph_vs
 
 
 
-Tests if no pairs within a set of vertices are adjacenct, i.e. whether they
+Tests if no pairs within a set of vertices are adjacent, i.e. whether they
 form an independent set. An empty set and singleton set are both considered
-to be an independent set.
+to be an independent set. Edge directions and self-loops are ignored. In
+particular, a vertex with a self-loop may be part of an independent set.
 
 </p>
 <p><b>Arguments: </b>
@@ -2127,7 +2135,7 @@ igraph_error_t igraph_independent_vertex_sets(
 </p>
 <p>
 A vertex set is considered independent if there are no edges between
-them.
+its vertices.
 
 </p>
 <p>
@@ -2138,9 +2146,10 @@ use <a class="link" href="igraph-Cliques.html#igraph_independence_number" title=
 <p>
 The current implementation was ported to igraph from the Very Nauty Graph
 Library by Keith Briggs and uses the algorithm from the paper
-S. Tsukiyama, M. Ide, H. Ariyoshi and I. Shirawaka. A new algorithm
+S. Tsukiyama, M. Ide, H. Ariyoshi and I. Shirakawa. A new algorithm
 for generating all the maximal independent sets. SIAM J Computing,
-6:505--517, 1977.
+6:505–517, 1977.
+<a class="ulink" href="https://doi.org/10.1137/0206036" target="_top">https://doi.org/10.1137/0206036</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -2160,8 +2169,8 @@ for generating all the maximal independent sets. SIAM J Computing,
 <tr>
 <td><p><span class="term"><em class="parameter"><code>res</code></em>:</span></p></td>
 <td><p>
-  Pointer to an initialized list of integer vectors. The cliques
-  will be stored here as vectors of vertex IDs.
+  Pointer to an initialized list of integer vectors. The independent
+  vertex sets will be stored here as vectors of vertex IDs.
 </p></td>
 </tr>
 <tr>
@@ -2182,7 +2191,7 @@ for generating all the maximal independent sets. SIAM J Computing,
 <td><p><span class="term"><em class="parameter"><code>max_results</code></em>:</span></p></td>
 <td><p>
   At most this many independent vertex sets will be recorded.
-   If negative, or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
+   If negative or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
 </p></td>
 </tr>
 </tbody>
@@ -2221,7 +2230,7 @@ for generating all the maximal independent sets. SIAM J Computing,
 </table></div>
 <p>
 
-Time complexity: TODO
+Time complexity: TODO.
 
 </p>
 <div class="hideshow" onClick="toggle(this, event)">
@@ -2279,6 +2288,12 @@ int <span class="strong"><strong>main</strong></span>(void) {
 
     <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;g);
 
+    <span class="emphasis"><em>/* Self-loops must not affect the result. */</em></span>
+    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_small" title="2.2. igraph_small — Shorthand to create a small graph, giving the edges as arguments.">igraph_small</a></strong></span>(&amp;g, 4, IGRAPH_UNDIRECTED, 3, 0, 2, 0, 0, 0, 2, 2, -1);
+    <span class="strong"><strong><a class="link" href="igraph-Cliques.html#igraph_independence_number" title="3.5. igraph_independence_number — Finds the independence number of the graph.">igraph_independence_number</a></strong></span>(&amp;g, &amp;alpha);
+    <span class="strong"><strong>printf</strong></span>("alpha=%" IGRAPH_PRId "\n", alpha);
+    <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;g);
+
     <span class="strong"><strong>igraph_vector_int_list_destroy</strong></span>(&amp;result);
 
     <span class="strong"><strong>return</strong></span> 0;
@@ -2316,9 +2331,10 @@ independent vertex set with more vertices in the graph.
 <p>
 The current implementation was ported to igraph from the Very Nauty Graph
 Library by Keith Briggs and uses the algorithm from the paper
-S. Tsukiyama, M. Ide, H. Ariyoshi and I. Shirawaka. A new algorithm
+S. Tsukiyama, M. Ide, H. Ariyoshi and I. Shirakawa. A new algorithm
 for generating all the maximal independent sets. SIAM J Computing,
-6:505--517, 1977.
+6:505–517, 1977.
+<a class="ulink" href="https://doi.org/10.1137/0206036" target="_top">https://doi.org/10.1137/0206036</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -2338,8 +2354,8 @@ for generating all the maximal independent sets. SIAM J Computing,
 <tr>
 <td><p><span class="term"><em class="parameter"><code>res</code></em>:</span></p></td>
 <td><p>
-  Pointer to an initialized list of integer vectors. The cliques
-  will be stored here as vectors of vertex IDs.
+  Pointer to an initialized list of integer vectors. The independent
+  vertex sets will be stored here as vectors of vertex IDs.
 </p></td>
 </tr>
 </tbody>
@@ -2377,7 +2393,7 @@ for generating all the maximal independent sets. SIAM J Computing,
 </table></div>
 <p>
 
-Time complexity: TODO
+Time complexity: TODO.
  
 </p>
 </div>
@@ -2402,19 +2418,23 @@ igraph_error_t igraph_maximal_independent_vertex_sets(
 </p>
 <p>
 A maximal independent vertex set is an independent vertex set which
-can't be extended any more by adding a new vertex to it.
+cannot be extended by adding a new vertex to it.
 
 </p>
 <p>
 The algorithm used here is based on the following paper:
-S. Tsukiyama, M. Ide, H. Ariyoshi and I. Shirawaka. A new algorithm for
+
+</p>
+<p>
+S. Tsukiyama, M. Ide, H. Ariyoshi and I. Shirakawa. A new algorithm for
 generating all the maximal independent sets. SIAM J Computing,
-6:505--517, 1977.
+6:505–517, 1977.
+<a class="ulink" href="https://doi.org/10.1137/0206036" target="_top">https://doi.org/10.1137/0206036</a>
 
 </p>
 <p>
 The implementation was originally written by Kevin O'Neill and modified
-by K M Briggs in the Very Nauty Graph Library. I simply re-wrote it to
+by K. M. Briggs in the Very Nauty Graph Library. It was rewritten to
 use igraph's data structures.
 
 </p>
@@ -2440,8 +2460,8 @@ use <a class="link" href="igraph-Cliques.html#igraph_independence_number" title=
 <tr>
 <td><p><span class="term"><em class="parameter"><code>res</code></em>:</span></p></td>
 <td><p>
-  Pointer to an initialized list of integer vectors. The cliques
-  will be stored here as vectors of vertex IDs.
+  Pointer to an initialized list of integer vectors. The independent
+  vertex sets will be stored here as vectors of vertex IDs.
 </p></td>
 </tr>
 <tr>
@@ -2462,7 +2482,7 @@ use <a class="link" href="igraph-Cliques.html#igraph_independence_number" title=
 <td><p><span class="term"><em class="parameter"><code>max_results</code></em>:</span></p></td>
 <td><p>
   At most this many independent vertex sets will be recorded.
-   If negative, or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
+   If negative or <a class="link" href="igraph-Basic.html#IGRAPH_UNLIMITED" title='6.3. IGRAPH_UNLIMITED — Constant for "do not limit results".'><code class="function">IGRAPH_UNLIMITED</code></a>, no limit is applied.
 </p></td>
 </tr>
 </tbody>
@@ -2494,7 +2514,7 @@ use <a class="link" href="igraph-Cliques.html#igraph_independence_number" title=
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Cliques.html#igraph_maximal_cliques" title="1.8. igraph_maximal_cliques — Finds all maximal cliques in a graph."><code class="function">igraph_maximal_cliques()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_independence_number" title="3.5. igraph_independence_number — Finds the independence number of the graph."><code class="function">igraph_independence_number()</code></a>
+  <a class="link" href="igraph-Cliques.html#igraph_maximal_cliques" title="1.8. igraph_maximal_cliques — Finds all maximal cliques in a graph."><code class="function">igraph_maximal_cliques()</code></a>, <a class="link" href="igraph-Cliques.html#igraph_independence_number" title="3.5. igraph_independence_number — Finds the independence number of the graph."><code class="function">igraph_independence_number()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -2527,9 +2547,10 @@ independent vertex set.
 <p>
 The current implementation was ported to igraph from the Very Nauty Graph
 Library by Keith Briggs and uses the algorithm from the paper
-S. Tsukiyama, M. Ide, H. Ariyoshi and I. Shirawaka. A new algorithm
+S. Tsukiyama, M. Ide, H. Ariyoshi and I. Shirakawa. A new algorithm
 for generating all the maximal independent sets. SIAM J Computing,
-6:505--517, 1977.
+6:505–517, 1977.
+<a class="ulink" href="https://doi.org/10.1137/0206036" target="_top">https://doi.org/10.1137/0206036</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -2549,7 +2570,7 @@ for generating all the maximal independent sets. SIAM J Computing,
 <tr>
 <td><p><span class="term"><em class="parameter"><code>no</code></em>:</span></p></td>
 <td><p>
-  The independence number will be returned to the <code class="constant">igraph_int_t</code> pointed by this variable.
+  The independence number will be returned to the <code class="constant">igraph_int_t</code> pointed to by this variable.
 </p></td>
 </tr>
 </tbody>

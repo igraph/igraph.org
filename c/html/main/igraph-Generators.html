@@ -84,15 +84,15 @@ igraph_error_t igraph_create(igraph_t *graph, const igraph_vector_int_t *edges,
 <tr>
 <td><p><span class="term"><em class="parameter"><code>edges</code></em>:</span></p></td>
 <td><p>
-  The edges to add, the first two elements are the first
+  The edges to add. The first two elements specify the first
        edge, etc.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>n</code></em>:</span></p></td>
 <td><p>
-  The number of vertices in the graph, if smaller or equal
-       to the highest vertex ID in the <em class="parameter"><code>edges</code></em> vector it
+  The number of vertices in the graph. If less than or equal
+       to the highest vertex ID in the <em class="parameter"><code>edges</code></em> vector, it
        will be increased automatically. So it is safe to give 0
        here.
 </p></td>
@@ -161,7 +161,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
         <span class="strong"><strong>return</strong></span> 1;
     }
     <span class="strong"><strong>igraph_vector_int_init</strong></span>(&amp;v2, 0);
-    <span class="strong"><strong><a class="link" href="igraph-Structural.html#igraph_get_edgelist" title="26.11. igraph_get_edgelist — The list of edges in a graph.">igraph_get_edgelist</a></strong></span>(&amp;g, &amp;v2, 0);
+    <span class="strong"><strong><a class="link" href="igraph-Structural.html#igraph_get_edgelist" title="26.12. igraph_get_edgelist — The list of edges in a graph.">igraph_get_edgelist</a></strong></span>(&amp;g, &amp;v2, 0);
     <span class="strong"><strong>igraph_vector_int_sort</strong></span>(&amp;v1);
     <span class="strong"><strong>igraph_vector_int_sort</strong></span>(&amp;v2);
     <span class="strong"><strong>if</strong></span> (!<span class="strong"><strong>igraph_vector_int_all_e</strong></span>(&amp;v1, &amp;v2)) {
@@ -174,7 +174,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="strong"><strong>if</strong></span> (<span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_vcount" title="5.2.1. igraph_vcount — The number of vertices in a graph.">igraph_vcount</a></strong></span>(&amp;g) != 10) {
         <span class="strong"><strong>return</strong></span> 1;
     }
-    <span class="strong"><strong><a class="link" href="igraph-Structural.html#igraph_get_edgelist" title="26.11. igraph_get_edgelist — The list of edges in a graph.">igraph_get_edgelist</a></strong></span>(&amp;g, &amp;v2, 0);
+    <span class="strong"><strong><a class="link" href="igraph-Structural.html#igraph_get_edgelist" title="26.12. igraph_get_edgelist — The list of edges in a graph.">igraph_get_edgelist</a></strong></span>(&amp;g, &amp;v2, 0);
     <span class="strong"><strong>igraph_vector_int_sort</strong></span>(&amp;v1);
     <span class="strong"><strong>igraph_vector_int_sort</strong></span>(&amp;v2);
     <span class="strong"><strong>if</strong></span> (!<span class="strong"><strong>igraph_vector_int_all_e</strong></span>(&amp;v1, &amp;v2)) {
@@ -221,7 +221,7 @@ This function is intended to be used with vertex IDs that are entered as
 literal integers. If you use a variable instead of a literal, make sure
 that it is of type <span class="type">int</span>, as this is the type that this function
 assumes for all variadic arguments. Using a different integer type is
-undefined behaviour and likely to cause platform-specific issues.
+undefined behavior and likely to cause platform-specific issues.
 
 </p>
 <p><b>Arguments: </b>
@@ -372,7 +372,7 @@ igraph_error_t igraph_adjacency(
 
 
 The order of the vertices in the matrix is preserved, i.e. the vertex
-corresponding to the first row/column will be vertex with id 0, the
+corresponding to the first row/column will be the vertex with ID 0, the
 next row is for vertex 1, etc. No guarantees are given about the ordering
 of edges.
 
@@ -454,7 +454,9 @@ of edges.
 <td><p>
 
          An undirected graph will be created with A(i,j)+A(j,i) edges
-         between vertices i and j.
+         between vertices i and j. Thus, the adjacency matrix of the result,
+         with self-loops counted twice, is A + A^T, and a diagonal entry
+         A(i,i) gives A(i,i) self-loops.
        
 </p></td>
 </tr>
@@ -486,9 +488,10 @@ of edges.
 <td><p><span class="term"><em class="parameter"><code>loops</code></em>:</span></p></td>
 <td>
 <p>
-  Constant of type <a class="link" href="igraph-Structural.html#igraph_loops_t" title="27.1. igraph_loops_t — How to interpret self-loops in undirected graphs?"><code class="function">igraph_loops_t</code></a> to specify how the diagonal
-       of the matrix should be treated when creating loop edges. Ignored for
-       modes <code class="constant">IGRAPH_ADJ_DIRECTED</code>, <code class="constant">IGRAPH_ADJ_UPPER</code> and <code class="constant">IGRAPH_ADJ_LOWER</code>.
+  Constant of type <a class="link" href="igraph-Structural.html#igraph_loops_t" title="27.1. igraph_loops_t — How to interpret self-loops?"><code class="function">igraph_loops_t</code></a> to specify how the diagonal
+       of the matrix should be treated when creating self-loops. For
+       <code class="constant">IGRAPH_ADJ_PLUS</code>, this refers to the diagonal of A + A^T, not to
+       that of the supplied matrix.
        </p>
 <div class="variablelist"><table border="0" class="variablelist">
 <colgroup>
@@ -500,7 +503,7 @@ of edges.
 <td><p><span class="term"><code class="constant">IGRAPH_NO_LOOPS</code></span></p></td>
 <td><p>
 
-         Ignore the diagonal of the input matrix and do not create loops.
+         Ignore the diagonal of the input matrix and do not create self-loops.
        
 </p></td>
 </tr>
@@ -508,8 +511,9 @@ of edges.
 <td><p><span class="term"><code class="constant">IGRAPH_LOOPS_ONCE</code></span></p></td>
 <td><p>
 
-         Treat the diagonal entries as the number of loop edges incident on
-         the corresponding vertex.
+         Treat the diagonal entries as the number of self-loops on the
+         corresponding vertex. Mode <code class="constant">IGRAPH_ADJ_PLUS</code> uses
+         <code class="constant">IGRAPH_LOOPS_TWICE</code> even when this is specified.
        
 </p></td>
 </tr>
@@ -517,9 +521,11 @@ of edges.
 <td><p><span class="term"><code class="constant">IGRAPH_LOOPS_TWICE</code></span></p></td>
 <td><p>
 
-         Treat the diagonal entries as <span class="emphasis"><em>twice</em></span> the number of loop edges
-         incident on the corresponding vertex. Odd numbers in the diagonal
-         will return an error code.
+         Treat the diagonal entries as <span class="emphasis"><em>twice</em></span> the number of self-loops on
+         the corresponding vertex. Odd numbers in the diagonal will return an
+         error code. Modes <code class="constant">IGRAPH_ADJ_DIRECTED</code>, <code class="constant">IGRAPH_ADJ_UPPER</code> and
+         <code class="constant">IGRAPH_ADJ_LOWER</code> use <code class="constant">IGRAPH_LOOPS_ONCE</code> even when this is
+         specified.
        
 </p></td>
 </tr>
@@ -542,10 +548,11 @@ of edges.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  Error code,
+  Error code:
         <code class="constant">IGRAPH_EINVAL</code>: Non-square adjacency matrix, negative entry in
         adjacency matrix, or an odd number was found in the diagonal with
-        <code class="constant">IGRAPH_LOOPS_TWICE</code>
+        <code class="constant">IGRAPH_LOOPS_TWICE</code> in mode <code class="constant">IGRAPH_ADJ_UNDIRECTED</code>,
+        <code class="constant">IGRAPH_ADJ_MAX</code> or <code class="constant">IGRAPH_ADJ_MIN</code>.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -575,8 +582,8 @@ igraph_error_t igraph_weighted_adjacency(
 
 
 The order of the vertices in the matrix is preserved, i.e. the vertex
-corresponding to the first row/column will be vertex with id 0, the
-next row is for vertex 1, etc. No guarantees are given for the ordering
+corresponding to the first row/column will be the vertex with ID 0, the
+next row is for vertex 1, etc. No guarantees are given about the ordering
 of edges.
 
 </p>
@@ -630,7 +637,9 @@ of edges.
 <td><p><span class="term"><code class="constant">IGRAPH_ADJ_UNDIRECTED</code></span></p></td>
 <td><p>
 
-         This is the same as <code class="constant">IGRAPH_ADJ_MAX</code>, for convenience.
+         The graph will be undirected and an element specifies the weight of
+         the edge between two vertices. If the input matrix is not symmetric,
+         an error is thrown.
        
 </p></td>
 </tr>
@@ -657,7 +666,9 @@ of edges.
 <td><p>
 
          An undirected graph will be created and the weight of the edge between
-         vertices i and j is A(i,j)+A(j,i).
+         vertices i and j is A(i,j)+A(j,i). Thus, the weighted adjacency matrix
+         of the result, with self-loops counted twice, is A + A^T, and a
+         diagonal entry A(i,i) gives a self-loop of weight A(i,i).
        
 </p></td>
 </tr>
@@ -696,8 +707,8 @@ of edges.
 <td>
 <p>
   Constant to specify how the diagonal of the matrix should be
-       treated when creating loop edges. Ignored for modes
-       <code class="constant">IGRAPH_ADJ_DIRECTED</code>, <code class="constant">IGRAPH_ADJ_UPPER</code> and <code class="constant">IGRAPH_ADJ_LOWER</code>.
+       treated when creating self-loops. For <code class="constant">IGRAPH_ADJ_PLUS</code>, this refers
+       to the diagonal of A + A^T, not to that of the supplied matrix.
        </p>
 <div class="variablelist"><table border="0" class="variablelist">
 <colgroup>
@@ -709,7 +720,7 @@ of edges.
 <td><p><span class="term"><code class="constant">IGRAPH_NO_LOOPS</code></span></p></td>
 <td><p>
 
-         Ignore the diagonal of the input matrix and do not create loops.
+         Ignore the diagonal of the input matrix and do not create self-loops.
        
 </p></td>
 </tr>
@@ -717,8 +728,9 @@ of edges.
 <td><p><span class="term"><code class="constant">IGRAPH_LOOPS_ONCE</code></span></p></td>
 <td><p>
 
-         Treat the diagonal entries as the weight of the loop edge incident
-         on the corresponding vertex.
+         Treat the diagonal entries as the weight of the self-loop on the
+         corresponding vertex. Mode <code class="constant">IGRAPH_ADJ_PLUS</code> uses
+         <code class="constant">IGRAPH_LOOPS_TWICE</code> even when this is specified.
        
 </p></td>
 </tr>
@@ -726,8 +738,10 @@ of edges.
 <td><p><span class="term"><code class="constant">IGRAPH_LOOPS_TWICE</code></span></p></td>
 <td><p>
 
-         Treat the diagonal entries as <span class="emphasis"><em>twice</em></span> the weight of the loop edge
-         incident on the corresponding vertex.
+         Treat the diagonal entries as <span class="emphasis"><em>twice</em></span> the weight of the self-loop
+         on the corresponding vertex. Modes <code class="constant">IGRAPH_ADJ_DIRECTED</code>,
+         <code class="constant">IGRAPH_ADJ_UPPER</code> and <code class="constant">IGRAPH_ADJ_LOWER</code> use
+         <code class="constant">IGRAPH_LOOPS_ONCE</code> even when this is specified.
        
 </p></td>
 </tr>
@@ -750,7 +764,7 @@ of edges.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  Error code,
+  Error code:
         <code class="constant">IGRAPH_EINVAL</code>: non-square matrix.
   </p></td>
 </tr></tbody>
@@ -795,12 +809,12 @@ int <span class="strong"><strong>main</strong></span>(void) {
 <span class="emphasis"><em>     * more capacity allocated than what it uses. We may optionally free any</em></span>
 <span class="emphasis"><em>     * unused capacity to save memory, although in most applications this</em></span>
 <span class="emphasis"><em>     * is not necessary. */</em></span>
-    <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_vector_resize_min" title="2.13.4. igraph_vector_resize_min — Deallocate the unused memory of a vector.">igraph_vector_resize_min</a></strong></span>(&amp;weights);
+    <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_vector_resize_min" title="2.13.4. igraph_vector_resize_min — Deallocates the unused memory of a vector.">igraph_vector_resize_min</a></strong></span>(&amp;weights);
 
     <span class="emphasis"><em>/* Get the edge list of the graph and output it, along with the weights. */</em></span>
 
     <span class="strong"><strong>igraph_vector_int_init</strong></span>(&amp;edges, 0);
-    <span class="strong"><strong><a class="link" href="igraph-Structural.html#igraph_get_edgelist" title="26.11. igraph_get_edgelist — The list of edges in a graph.">igraph_get_edgelist</a></strong></span>(&amp;graph, &amp;edges, 0);
+    <span class="strong"><strong><a class="link" href="igraph-Structural.html#igraph_get_edgelist" title="26.12. igraph_get_edgelist — The list of edges in a graph.">igraph_get_edgelist</a></strong></span>(&amp;graph, &amp;edges, 0);
     n = <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_ecount" title="5.2.2. igraph_ecount — The number of edges in a graph.">igraph_ecount</a></strong></span>(&amp;graph);
 
     <span class="strong"><strong>for</strong></span> (igraph_int_t i = 0; i &lt; n; i++) {
@@ -845,8 +859,69 @@ a column-compressed adjacency matrix.
 
 </p>
 <p>
-Time complexity: O(|E|),
-where |E| is the number of edges in the graph.
+No guarantees are given about the ordering of edges.
+
+</p>
+<p><b>Arguments: </b>
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>graph</code></em>:</span></p></td>
+<td><p>
+  Pointer to an uninitialized graph object.
+</p></td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>adjmatrix</code></em>:</span></p></td>
+<td><p>
+  The adjacency matrix, in column-compressed format.
+       Its elements give the number of edges between two vertices
+       and must be non-negative.
+</p></td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>mode</code></em>:</span></p></td>
+<td><p>
+  Constant to specify how the given matrix is interpreted
+       as an adjacency matrix. See <a class="link" href="igraph-Generators.html#igraph_adjacency" title="3.1. igraph_adjacency — Creates a graph from an adjacency matrix."><code class="function">igraph_adjacency()</code></a> for the
+       possible values.
+</p></td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>loops</code></em>:</span></p></td>
+<td><p>
+  Constant of type <a class="link" href="igraph-Structural.html#igraph_loops_t" title="27.1. igraph_loops_t — How to interpret self-loops?"><code class="function">igraph_loops_t</code></a> to specify how the
+       diagonal of the matrix should be treated when creating loop edges.
+       See <a class="link" href="igraph-Generators.html#igraph_adjacency" title="3.1. igraph_adjacency — Creates a graph from an adjacency matrix."><code class="function">igraph_adjacency()</code></a> for details.
+</p></td>
+</tr>
+</tbody>
+</table></div>
+<p>
+</p>
+<p><b>Returns: </b></p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
+<td><p>
+  Error code.
+  </p></td>
+</tr></tbody>
+</table></div>
+<p>
+
+Time complexity: O(|V|+|S|+|E|), where |V| is the number of vertices,
+|S| is the number of entries stored in the matrix, and |E| is the number
+of edges in the graph.
  
 </p>
 </div>
@@ -873,8 +948,76 @@ a column-compressed adjacency matrix.
 
 </p>
 <p>
-Time complexity: O(|E|),
-where |E| is the number of edges in the graph.
+No guarantees are given about the ordering of edges.
+
+</p>
+<p><b>Arguments: </b>
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>graph</code></em>:</span></p></td>
+<td><p>
+  Pointer to an uninitialized graph object.
+</p></td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>adjmatrix</code></em>:</span></p></td>
+<td><p>
+  The weighted adjacency matrix, in column-compressed
+       format. Elements with zero weight are considered nonexistent
+       edges.
+</p></td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>mode</code></em>:</span></p></td>
+<td><p>
+  Constant to specify how the given matrix is interpreted
+       as an adjacency matrix. See <a class="link" href="igraph-Generators.html#igraph_weighted_adjacency" title="3.2. igraph_weighted_adjacency — Creates a graph from a weighted adjacency matrix."><code class="function">igraph_weighted_adjacency()</code></a> for
+       the possible values.
+</p></td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>weights</code></em>:</span></p></td>
+<td><p>
+  Pointer to an initialized vector, the weights will be
+       stored here.
+</p></td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>loops</code></em>:</span></p></td>
+<td><p>
+  Constant of type <a class="link" href="igraph-Structural.html#igraph_loops_t" title="27.1. igraph_loops_t — How to interpret self-loops?"><code class="function">igraph_loops_t</code></a> to specify how the
+       diagonal of the matrix should be treated when creating loop edges.
+       See <a class="link" href="igraph-Generators.html#igraph_weighted_adjacency" title="3.2. igraph_weighted_adjacency — Creates a graph from a weighted adjacency matrix."><code class="function">igraph_weighted_adjacency()</code></a> for details.
+</p></td>
+</tr>
+</tbody>
+</table></div>
+<p>
+</p>
+<p><b>Returns: </b></p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
+<td><p>
+  Error code.
+  </p></td>
+</tr></tbody>
+</table></div>
+<p>
+
+Time complexity: O(|V|+|S|+|E|), where |V| is the number of vertices,
+|S| is the number of entries stored in the matrix, and |E| is the number
+of edges in the graph.
  
 </p>
 </div>
@@ -929,7 +1072,7 @@ recreate the igraph graph via this function.
             directed graph from an out-adjacency list (i.e. each
             list contains the successors of the corresponding
             vertices), <code class="constant">IGRAPH_IN</code> means a directed graph from an
-            in-adjacency list
+            in-adjacency list.
 </p></td>
 </tr>
 <tr>
@@ -990,16 +1133,17 @@ Time complexity: O(|V|+|E|).
 <dt><span class="section"><a href="igraph-Generators.html#igraph_star">4.1. <code class="function">igraph_star</code> —  Creates a <span class="emphasis"><em>star</em></span> graph, every vertex connects only to the center.</a></span></dt>
 <dt><span class="section"><a href="igraph-Generators.html#igraph_wheel">4.2. <code class="function">igraph_wheel</code> —  Creates a <span class="emphasis"><em>wheel</em></span> graph, a union of a star and a cycle graph.</a></span></dt>
 <dt><span class="section"><a href="igraph-Generators.html#igraph_hypercube">4.3. <code class="function">igraph_hypercube</code> —  The n-dimensional hypercube graph.</a></span></dt>
-<dt><span class="section"><a href="igraph-Generators.html#igraph_square_lattice">4.4. <code class="function">igraph_square_lattice</code> —  Arbitrary dimensional square lattices.</a></span></dt>
-<dt><span class="section"><a href="igraph-Generators.html#igraph_triangular_lattice">4.5. <code class="function">igraph_triangular_lattice</code> —  A triangular lattice with the given shape.</a></span></dt>
-<dt><span class="section"><a href="igraph-Generators.html#igraph_hexagonal_lattice">4.6. <code class="function">igraph_hexagonal_lattice</code> —  A hexagonal lattice with the given shape.</a></span></dt>
-<dt><span class="section"><a href="igraph-Generators.html#igraph_ring">4.7. <code class="function">igraph_ring</code> —  Creates a <span class="emphasis"><em>cycle</em></span> graph or a <span class="emphasis"><em>path</em></span> graph.</a></span></dt>
-<dt><span class="section"><a href="igraph-Generators.html#igraph_path_graph">4.8. <code class="function">igraph_path_graph</code> —  A path graph <code class="constant">P_n</code>.</a></span></dt>
-<dt><span class="section"><a href="igraph-Generators.html#igraph_cycle_graph">4.9. <code class="function">igraph_cycle_graph</code> —  A cycle graph <code class="constant">C_n</code>.</a></span></dt>
-<dt><span class="section"><a href="igraph-Generators.html#igraph_lcf">4.10. <code class="function">igraph_lcf</code> —  Creates a graph from LCF notation.</a></span></dt>
-<dt><span class="section"><a href="igraph-Generators.html#igraph_lcf_small">4.11. <code class="function">igraph_lcf_small</code> —  Shorthand to create a graph from LCF notation, giving shifts as the arguments.</a></span></dt>
-<dt><span class="section"><a href="igraph-Generators.html#igraph_circulant">4.12. <code class="function">igraph_circulant</code> —  Creates a circulant graph.</a></span></dt>
-<dt><span class="section"><a href="igraph-Generators.html#igraph_extended_chordal_ring">4.13. <code class="function">igraph_extended_chordal_ring</code> —  Create an extended chordal ring.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_hamming">4.4. <code class="function">igraph_hamming</code> —  The d-dimensional Hamming graph over a q-sized alphabet.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_square_lattice">4.5. <code class="function">igraph_square_lattice</code> —  Arbitrary dimensional square lattices.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_triangular_lattice">4.6. <code class="function">igraph_triangular_lattice</code> —  A triangular lattice with the given shape.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_hexagonal_lattice">4.7. <code class="function">igraph_hexagonal_lattice</code> —  A hexagonal lattice with the given shape.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_ring">4.8. <code class="function">igraph_ring</code> —  Creates a <span class="emphasis"><em>cycle</em></span> graph or a <span class="emphasis"><em>path</em></span> graph.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_path_graph">4.9. <code class="function">igraph_path_graph</code> —  A path graph <code class="constant">P_n</code>.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_cycle_graph">4.10. <code class="function">igraph_cycle_graph</code> —  A cycle graph <code class="constant">C_n</code>.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_lcf">4.11. <code class="function">igraph_lcf</code> —  Creates a graph from LCF notation.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_lcf_small">4.12. <code class="function">igraph_lcf_small</code> —  Shorthand to create a graph from LCF notation, giving shifts as the arguments.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_circulant">4.13. <code class="function">igraph_circulant</code> —  Creates a circulant graph.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_extended_chordal_ring">4.14. <code class="function">igraph_extended_chordal_ring</code> —  Creates an extended chordal ring.</a></span></dt>
 </dl></div>
 <p>These functions produce various basic regular graph structures, such as paths, cycles or lattices.</p>
 <div class="section">
@@ -1097,7 +1241,7 @@ igraph_error_t igraph_star(igraph_t *graph, igraph_int_t n, igraph_star_mode_t m
 <tr>
 <td><p><span class="term"><em class="parameter"><code>center</code></em>:</span></p></td>
 <td><p>
-  Id of the vertex which will be the center of the
+  ID of the vertex which will be the center of the
          graph.
 </p></td>
 </tr>
@@ -1124,7 +1268,7 @@ igraph_error_t igraph_star(igraph_t *graph, igraph_int_t n, igraph_star_mode_t m
 </colgroup>
 <tbody>
 <tr>
-<td><p><span class="term"><code class="constant">IGRAPH_EINVVID</code></span></p></td>
+<td><p><span class="term"><code class="constant">IGRAPH_EINVAL</code></span></p></td>
 <td><p>
 
           invalid number of vertices.
@@ -1132,7 +1276,7 @@ igraph_error_t igraph_star(igraph_t *graph, igraph_int_t n, igraph_star_mode_t m
 </p></td>
 </tr>
 <tr>
-<td><p><span class="term"><code class="constant">IGRAPH_EINVAL</code></span></p></td>
+<td><p><span class="term"><code class="constant">IGRAPH_EINVVID</code></span></p></td>
 <td><p>
 
           invalid center vertex.
@@ -1169,7 +1313,7 @@ number of vertices in the graph.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_wheel" title="4.2. igraph_wheel — Creates a wheel graph, a union of a star and a cycle graph."><code class="function">igraph_wheel()</code></a>, <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.4. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a>, <a class="link" href="igraph-Generators.html#igraph_ring" title="4.7. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>, <a class="link" href="igraph-Generators.html#igraph_kary_tree" title="5.1. igraph_kary_tree — Creates a k-ary tree in which almost all vertices have k children."><code class="function">igraph_kary_tree()</code></a>
+  <a class="link" href="igraph-Generators.html#igraph_wheel" title="4.2. igraph_wheel — Creates a wheel graph, a union of a star and a cycle graph."><code class="function">igraph_wheel()</code></a>, <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.5. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a>, <a class="link" href="igraph-Generators.html#igraph_ring" title="4.8. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>, <a class="link" href="igraph-Generators.html#igraph_kary_tree" title="5.1. igraph_kary_tree — Creates a k-ary tree in which almost all vertices have k children."><code class="function">igraph_kary_tree()</code></a>
 for creating other regular structures.
   </p></td>
 </tr></tbody>
@@ -1232,7 +1376,7 @@ while the star graph part adds the spokes.
 
 </p>
 <p>
-Note that the two and three-vertex wheel graphs are non-simple:
+Note that the two- and three-vertex wheel graphs are non-simple:
 The two-vertex wheel graph contains a self-loop, while the three-vertex
 wheel graph contains parallel edges (a 1-cycle and a 2-cycle, respectively).
 
@@ -1315,7 +1459,7 @@ wheel graph contains parallel edges (a 1-cycle and a 2-cycle, respectively).
 <tr>
 <td><p><span class="term"><em class="parameter"><code>center</code></em>:</span></p></td>
 <td><p>
-  Id of the vertex which will be the center of the
+  ID of the vertex which will be the center of the
          graph.
 </p></td>
 </tr>
@@ -1342,7 +1486,7 @@ wheel graph contains parallel edges (a 1-cycle and a 2-cycle, respectively).
 </colgroup>
 <tbody>
 <tr>
-<td><p><span class="term"><code class="constant">IGRAPH_EINVVID</code></span></p></td>
+<td><p><span class="term"><code class="constant">IGRAPH_EINVAL</code></span></p></td>
 <td><p>
 
           invalid number of vertices.
@@ -1350,7 +1494,7 @@ wheel graph contains parallel edges (a 1-cycle and a 2-cycle, respectively).
 </p></td>
 </tr>
 <tr>
-<td><p><span class="term"><code class="constant">IGRAPH_EINVAL</code></span></p></td>
+<td><p><span class="term"><code class="constant">IGRAPH_EINVVID</code></span></p></td>
 <td><p>
 
           invalid center vertex.
@@ -1387,7 +1531,7 @@ number of vertices in the graph.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.4. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a>, <a class="link" href="igraph-Generators.html#igraph_ring" title="4.7. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>, <a class="link" href="igraph-Generators.html#igraph_star" title="4.1. igraph_star — Creates a star graph, every vertex connects only to the center."><code class="function">igraph_star()</code></a>,
+  <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.5. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a>, <a class="link" href="igraph-Generators.html#igraph_ring" title="4.8. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>, <a class="link" href="igraph-Generators.html#igraph_star" title="4.1. igraph_star — Creates a star graph, every vertex connects only to the center."><code class="function">igraph_star()</code></a>,
 <a class="link" href="igraph-Generators.html#igraph_kary_tree" title="5.1. igraph_kary_tree — Creates a k-ary tree in which almost all vertices have k children."><code class="function">igraph_kary_tree()</code></a> for creating other regular structures.
   </p></td>
 </tr></tbody>
@@ -1414,7 +1558,7 @@ igraph_error_t igraph_hypercube(igraph_t *graph,
 
 The hypercube graph <code class="constant">Q_n</code> has <code class="literal">2^n</code> vertices and
 <code class="literal">2^(n-1) n</code> edges. Two vertices are connected when the binary
-representations of their zero-based vertex IDs differs in precisely one bit.
+representations of their zero-based vertex IDs differ in precisely one bit.
 
 </p>
 <p><b>Arguments: </b>
@@ -1473,20 +1617,134 @@ representations of their zero-based vertex IDs differs in precisely one bit.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.4. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a>
+  <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.5. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
 <p>
 
-Time complexity: O(2^n)
+Time complexity: O(2^n).
  
 </p>
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_square_lattice"></a>4.4. <code class="function">igraph_square_lattice</code> —  Arbitrary dimensional square lattices.</h3></div></div></div>
+<a name="igraph_hamming"></a>4.4. <code class="function">igraph_hamming</code> —  The d-dimensional Hamming graph over a q-sized alphabet.</h3></div></div></div>
 <a class="indexterm" name="id-1.12.5.6.2"></a><p>
+</p>
+<div class="informalexample"><pre class="programlisting">
+igraph_error_t igraph_hamming(igraph_t *graph, igraph_int_t n, igraph_int_t q,
+                              igraph_bool_t directed);
+</pre></div>
+<p>
+</p>
+<p>
+
+
+
+</p>
+<div class="warning" style="margin-left: 0.5in; margin-right: 0.5in;">
+<h3 class="title">Warning</h3>
+<p>This function is experimental and its signature is not considered final yet.
+We reserve the right to change the function signature without changing the
+major version of igraph. Use it at your own risk.</p>
+</div>
+<p>A Hamming graph <code class="literal">H(n, q)</code> has <code class="constant">q^n</code> vertices corresponding to all
+strings of length <code class="constant">n</code> over an alphabet of size <code class="constant">q</code>.
+Two vertices are adjacent if they differ in exactly one position.
+In the edge case where <code class="literal">n = 0</code>, the singleton graph is returned.
+If <code class="literal">n &gt; 0</code> and <code class="literal">q = 0</code>, the null graph is returned.
+The <code class="literal">H(n,q)</code> graph can be thought of as the Cartesian graph product
+of <code class="constant">n</code> complete graphs of size <code class="constant">q</code>.
+
+</p>
+<p>
+If using the alphabet <code class="literal">0, 1, ..., q-1</code>, then the vertex
+corresponding to the string <code class="literal">(x_0, x_1, ..., x_(n-1))</code>
+will have a zero-based vertex ID of <code class="literal">sum_i x_i q^i</code>.
+
+</p>
+<p>
+<code class="literal">H(n, q)</code> has <code class="literal">q^n</code> vertices and
+<code class="literal">q^n (q-1) n / 2</code> edges.
+
+</p>
+<p><b>Arguments: </b>
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>graph</code></em>:</span></p></td>
+<td><p>
+  An uninitialized graph object.
+</p></td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>n</code></em>:</span></p></td>
+<td><p>
+  The dimension of the Hamming graph.
+</p></td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>q</code></em>:</span></p></td>
+<td><p>
+  The alphabet size of the Hamming graph.
+</p></td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>directed</code></em>:</span></p></td>
+<td><p>
+  Whether the graph should be directed. Edges will point
+   from lower index vertices towards higher index ones.
+</p></td>
+</tr>
+</tbody>
+</table></div>
+<p>
+</p>
+<p><b>Returns: </b></p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
+<td><p>
+  Error code.
+  </p></td>
+</tr></tbody>
+</table></div>
+<p>
+
+</p>
+<p><b>See also: </b></p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
+<td><p>
+  <a class="link" href="igraph-Generators.html#igraph_hypercube" title="4.3. igraph_hypercube — The n-dimensional hypercube graph."><code class="function">igraph_hypercube()</code></a>.
+  </p></td>
+</tr></tbody>
+</table></div>
+<p>
+
+Time complexity: O(n q^(n+1)).
+ 
+</p>
+</div>
+<div class="section">
+<div class="titlepage"><div><div><h3 class="title">
+<a name="igraph_square_lattice"></a>4.5. <code class="function">igraph_square_lattice</code> —  Arbitrary dimensional square lattices.</h3></div></div></div>
+<a class="indexterm" name="id-1.12.5.7.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
 igraph_error_t igraph_square_lattice(
@@ -1585,8 +1843,9 @@ in a lattice of size <code class="literal">(n_1, n_2, ..., n_d)</code> will be
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
   Error code:
-        <code class="constant">IGRAPH_EINVAL</code>: invalid (negative) dimension vector or mismatch
-        between the length of the dimension vector and the periodicity vector.
+        <code class="constant">IGRAPH_EINVAL</code>: invalid (negative) dimension vector, negative
+        <em class="parameter"><code>nei</code></em>, or mismatch between the length of the dimension vector
+        and the periodicity vector.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -1602,9 +1861,9 @@ in a lattice of size <code class="literal">(n_1, n_2, ..., n_d)</code> will be
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_hypercube" title="4.3. igraph_hypercube — The n-dimensional hypercube graph."><code class="function">igraph_hypercube()</code></a> to create a hypercube graph; <a class="link" href="igraph-Generators.html#igraph_ring" title="4.7. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>
-to create a cycle graph or path graph; <a class="link" href="igraph-Generators.html#igraph_triangular_lattice" title="4.5. igraph_triangular_lattice — A triangular lattice with the given shape."><code class="function">igraph_triangular_lattice()</code></a>
-and <a class="link" href="igraph-Generators.html#igraph_hexagonal_lattice" title="4.6. igraph_hexagonal_lattice — A hexagonal lattice with the given shape."><code class="function">igraph_hexagonal_lattice()</code></a> to create other types of lattices;
+  <a class="link" href="igraph-Generators.html#igraph_hypercube" title="4.3. igraph_hypercube — The n-dimensional hypercube graph."><code class="function">igraph_hypercube()</code></a> to create a hypercube graph; <a class="link" href="igraph-Generators.html#igraph_ring" title="4.8. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>
+to create a cycle graph or path graph; <a class="link" href="igraph-Generators.html#igraph_triangular_lattice" title="4.6. igraph_triangular_lattice — A triangular lattice with the given shape."><code class="function">igraph_triangular_lattice()</code></a>
+and <a class="link" href="igraph-Generators.html#igraph_hexagonal_lattice" title="4.7. igraph_hexagonal_lattice — A hexagonal lattice with the given shape."><code class="function">igraph_hexagonal_lattice()</code></a> to create other types of lattices;
 <a class="link" href="igraph-Generators.html#igraph_regular_tree" title="5.3. igraph_regular_tree — Creates a regular tree."><code class="function">igraph_regular_tree()</code></a> to create a Bethe lattice.
   </p></td>
 </tr></tbody>
@@ -1620,8 +1879,8 @@ is the average degree of the graph, k is the <em class="parameter"><code>nei</co
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_triangular_lattice"></a>4.5. <code class="function">igraph_triangular_lattice</code> —  A triangular lattice with the given shape.</h3></div></div></div>
-<a class="indexterm" name="id-1.12.5.7.2"></a><p>
+<a name="igraph_triangular_lattice"></a>4.6. <code class="function">igraph_triangular_lattice</code> —  A triangular lattice with the given shape.</h3></div></div></div>
+<a class="indexterm" name="id-1.12.5.8.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
 igraph_error_t igraph_triangular_lattice(
@@ -1637,16 +1896,16 @@ igraph_error_t igraph_triangular_lattice(
 Creates a triangular lattice whose vertices have the form (i, j) for non-negative
 integers i and j and (i, j) is generally connected with (i + 1, j), (i, j + 1),
 and (i - 1, j + 1). The function constructs a planar dual of the graph
-constructed by <a class="link" href="igraph-Generators.html#igraph_hexagonal_lattice" title="4.6. igraph_hexagonal_lattice — A hexagonal lattice with the given shape."><code class="function">igraph_hexagonal_lattice()</code></a>. In particular, there a one-to-one
+constructed by <a class="link" href="igraph-Generators.html#igraph_hexagonal_lattice" title="4.7. igraph_hexagonal_lattice — A hexagonal lattice with the given shape."><code class="function">igraph_hexagonal_lattice()</code></a>. In particular, there is a one-to-one
 correspondence between the vertices in the constructed graph and the cycles of
-length 6 in the graph constructed by <a class="link" href="igraph-Generators.html#igraph_hexagonal_lattice" title="4.6. igraph_hexagonal_lattice — A hexagonal lattice with the given shape."><code class="function">igraph_hexagonal_lattice()</code></a>
+length 6 in the graph constructed by <a class="link" href="igraph-Generators.html#igraph_hexagonal_lattice" title="4.7. igraph_hexagonal_lattice — A hexagonal lattice with the given shape."><code class="function">igraph_hexagonal_lattice()</code></a>
 with the same <em class="parameter"><code>dims</code></em> parameter.
 
 </p>
 <p>
 The vertices of the resulting graph are ordered lexicographically with the 2nd
 coordinate being more significant, e.g., (i, j) &lt; (i + 1, j) and
-(i + 1, j) &lt; (i, j + 1)
+(i + 1, j) &lt; (i, j + 1).
 
 </p>
 <p><b>Arguments: </b>
@@ -1670,7 +1929,7 @@ coordinate being more significant, e.g., (i, j) &lt; (i + 1, j) and
    If <em class="parameter"><code>dims</code></em> is of length 1, the resulting lattice has a triangular shape
    where each side of the triangle contains <code class="literal">dims[0]</code> vertices.
    If <em class="parameter"><code>dims</code></em> is of length 2, the resulting lattice has a
-   "quasi rectangular" shape with the sides containing <code class="literal">dims[0]</code> and
+   "quasi-rectangular" shape with the sides containing <code class="literal">dims[0]</code> and
    <code class="literal">dims[1]</code> vertices, respectively.
    If <em class="parameter"><code>dims</code></em> is of length 3, the resulting lattice has a hexagonal shape
    where the sides of the hexagon contain <code class="literal">dims[0]</code>, <code class="literal">dims[1]</code>
@@ -1681,7 +1940,7 @@ coordinate being more significant, e.g., (i, j) &lt; (i + 1, j) and
 <td><p><span class="term"><em class="parameter"><code>directed</code></em>:</span></p></td>
 <td><p>
   Boolean, whether to create a directed graph.
-   If the <code class="constant">mutual</code> argument is not set to true, edges will be directed from
+   If the <em class="parameter"><code>mutual</code></em> argument is not set to true, edges will be directed from
    lower-index vertices towards higher-index ones.
 </p></td>
 </tr>
@@ -1706,8 +1965,8 @@ coordinate being more significant, e.g., (i, j) &lt; (i + 1, j) and
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
   Error code:
-   <code class="constant">IGRAPH_EINVAL</code>: The size of <em class="parameter"><code>dims</code></em> must be either 1, 2, or 3 with all
-   the components at least 1.
+   <code class="constant">IGRAPH_EINVAL</code>: The size of <em class="parameter"><code>dims</code></em> is not 1, 2 or 3, or some
+   dimensions are negative.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -1723,22 +1982,22 @@ coordinate being more significant, e.g., (i, j) &lt; (i + 1, j) and
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_hexagonal_lattice" title="4.6. igraph_hexagonal_lattice — A hexagonal lattice with the given shape."><code class="function">igraph_hexagonal_lattice()</code></a> and <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.4. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a> for creating
+  <a class="link" href="igraph-Generators.html#igraph_hexagonal_lattice" title="4.7. igraph_hexagonal_lattice — A hexagonal lattice with the given shape."><code class="function">igraph_hexagonal_lattice()</code></a> and <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.5. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a> for creating
 other types of lattices; <a class="link" href="igraph-Generators.html#igraph_regular_tree" title="5.3. igraph_regular_tree — Creates a regular tree."><code class="function">igraph_regular_tree()</code></a> to create a Bethe lattice.
   </p></td>
 </tr></tbody>
 </table></div>
 <p>
 
-Time complexity:  O(|V|), where |V| is the number of vertices in the generated graph.
+Time complexity: O(|V|), where |V| is the number of vertices in the generated graph.
 
  
 </p>
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_hexagonal_lattice"></a>4.6. <code class="function">igraph_hexagonal_lattice</code> —  A hexagonal lattice with the given shape.</h3></div></div></div>
-<a class="indexterm" name="id-1.12.5.8.2"></a><p>
+<a name="igraph_hexagonal_lattice"></a>4.7. <code class="function">igraph_hexagonal_lattice</code> —  A hexagonal lattice with the given shape.</h3></div></div></div>
+<a class="indexterm" name="id-1.12.5.9.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
 igraph_error_t igraph_hexagonal_lattice(
@@ -1754,16 +2013,16 @@ igraph_error_t igraph_hexagonal_lattice(
 Creates a hexagonal lattice whose vertices have the form (i, j) for non-negative
 integers i and j and (i, j) is generally connected with (i + 1, j), and if i is
 odd also with (i - 1, j + 1). The function constructs a planar dual of the graph
-constructed by <a class="link" href="igraph-Generators.html#igraph_triangular_lattice" title="4.5. igraph_triangular_lattice — A triangular lattice with the given shape."><code class="function">igraph_triangular_lattice()</code></a>. In particular, there a one-to-one
+constructed by <a class="link" href="igraph-Generators.html#igraph_triangular_lattice" title="4.6. igraph_triangular_lattice — A triangular lattice with the given shape."><code class="function">igraph_triangular_lattice()</code></a>. In particular, there is a one-to-one
 correspondence between the cycles of length 6 in the constructed graph and the
-vertices of the graph constructed by <a class="link" href="igraph-Generators.html#igraph_triangular_lattice" title="4.5. igraph_triangular_lattice — A triangular lattice with the given shape."><code class="function">igraph_triangular_lattice()</code></a> function
+vertices of the graph constructed by <a class="link" href="igraph-Generators.html#igraph_triangular_lattice" title="4.6. igraph_triangular_lattice — A triangular lattice with the given shape."><code class="function">igraph_triangular_lattice()</code></a> function
 with the same <em class="parameter"><code>dims</code></em> parameter.
 
 </p>
 <p>
 The vertices of the resulting graph are ordered lexicographically with the 2nd
 coordinate being more significant, e.g., (i, j) &lt; (i + 1, j) and
-(i + 1, j) &lt; (i, j + 1)
+(i + 1, j) &lt; (i, j + 1).
 
 </p>
 <p><b>Arguments: </b>
@@ -1786,7 +2045,7 @@ coordinate being more significant, e.g., (i, j) &lt; (i + 1, j) and
   Integer vector, defines the shape of the lattice.
   If <em class="parameter"><code>dims</code></em> is of length 1, the resulting lattice has a triangular shape
   where each side of the triangle contains <code class="literal">dims[0]</code> vertices.
-  If <em class="parameter"><code>dims</code></em> is of length 2, the resulting lattice has a "quasi rectangular"
+  If <em class="parameter"><code>dims</code></em> is of length 2, the resulting lattice has a "quasi-rectangular"
   shape with the sides containing <code class="literal">dims[0]</code> and <code class="literal">dims[1]</code>
   vertices, respectively. If <em class="parameter"><code>dims</code></em> is of length 3, the resulting lattice has
   a hexagonal shape where the sides of the hexagon contain <code class="literal">dims[0]</code>,
@@ -1798,7 +2057,7 @@ coordinate being more significant, e.g., (i, j) &lt; (i + 1, j) and
 <td><p><span class="term"><em class="parameter"><code>directed</code></em>:</span></p></td>
 <td><p>
   Boolean, whether to create a directed graph.
-  If the <code class="constant">mutual</code> argument is not set to true, edges will be directed from
+  If the <em class="parameter"><code>mutual</code></em> argument is not set to true, edges will be directed from
   lower-index vertices towards higher-index ones.
 </p></td>
 </tr>
@@ -1823,8 +2082,8 @@ coordinate being more significant, e.g., (i, j) &lt; (i + 1, j) and
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
   Error code:
-  <code class="constant">IGRAPH_EINVAL</code>: The size of <em class="parameter"><code>dims</code></em> must be either 1, 2, or 3 with all
-  the components at least 1.
+  <code class="constant">IGRAPH_EINVAL</code>: The size of <em class="parameter"><code>dims</code></em> is not 1, 2 or 3, or some
+  dimensions are negative.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -1840,21 +2099,21 @@ coordinate being more significant, e.g., (i, j) &lt; (i + 1, j) and
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_triangular_lattice" title="4.5. igraph_triangular_lattice — A triangular lattice with the given shape."><code class="function">igraph_triangular_lattice()</code></a> and <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.4. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a> for creating
-other types of lattices; ; <a class="link" href="igraph-Generators.html#igraph_regular_tree" title="5.3. igraph_regular_tree — Creates a regular tree."><code class="function">igraph_regular_tree()</code></a> to create a Bethe lattice.
+  <a class="link" href="igraph-Generators.html#igraph_triangular_lattice" title="4.6. igraph_triangular_lattice — A triangular lattice with the given shape."><code class="function">igraph_triangular_lattice()</code></a> and <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.5. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a> for creating
+other types of lattices; <a class="link" href="igraph-Generators.html#igraph_regular_tree" title="5.3. igraph_regular_tree — Creates a regular tree."><code class="function">igraph_regular_tree()</code></a> to create a Bethe lattice.
   </p></td>
 </tr></tbody>
 </table></div>
 <p>
 
-Time complexity:  O(|V|), where |V| is the number of vertices in the generated graph.
+Time complexity: O(|V|), where |V| is the number of vertices in the generated graph.
  
 </p>
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_ring"></a>4.7. <code class="function">igraph_ring</code> —  Creates a <span class="emphasis"><em>cycle</em></span> graph or a <span class="emphasis"><em>path</em></span> graph.</h3></div></div></div>
-<a class="indexterm" name="id-1.12.5.9.2"></a><p>
+<a name="igraph_ring"></a>4.8. <code class="function">igraph_ring</code> —  Creates a <span class="emphasis"><em>cycle</em></span> graph or a <span class="emphasis"><em>path</em></span> graph.</h3></div></div></div>
+<a class="indexterm" name="id-1.12.5.10.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
 igraph_error_t igraph_ring(igraph_t *graph, igraph_int_t n, igraph_bool_t directed,
@@ -1953,7 +2212,7 @@ Time complexity: O(|V|), the number of vertices in the graph.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.4. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a> for generating more general
+  <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.5. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a> for generating more general
 (periodic or non-periodic) lattices.
   </p></td>
 </tr></tbody>
@@ -1963,7 +2222,7 @@ Time complexity: O(|V|), the number of vertices in the graph.
 </p>
 <div class="hideshow" onClick="toggle(this, event)">
 <div class="example">
-<a name="id-1.12.5.9.11.1"></a><p class="title"><b>Example 11.5.  File <code class="code">examples/simple/igraph_ring.c</code></b></p>
+<a name="id-1.12.5.10.11.1"></a><p class="title"><b>Example 11.5.  File <code class="code">examples/simple/igraph_ring.c</code></b></p>
 <div class="example-contents">
 <pre class="programlisting"><span class="strong"><strong>#include</strong></span> &lt;igraph.h&gt;
 <span class="strong"><strong>#include</strong></span> &lt;stdio.h&gt;
@@ -1975,7 +2234,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_setup" title="4.1. igraph_setup — Initializes the igraph library.">igraph_setup</a></strong></span>();
 
     <span class="emphasis"><em>/* Create a directed path graph on 10 vertices. */</em></span>
-    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_ring" title="4.7. igraph_ring — Creates a cycle graph or a path graph.">igraph_ring</a></strong></span>(&amp;graph, 10, IGRAPH_DIRECTED, <span class="emphasis"><em>/* mutual= */</em></span> 0, <span class="emphasis"><em>/* circular= */</em></span> 0);
+    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_ring" title="4.8. igraph_ring — Creates a cycle graph or a path graph.">igraph_ring</a></strong></span>(&amp;graph, 10, IGRAPH_DIRECTED, <span class="emphasis"><em>/* mutual= */</em></span> 0, <span class="emphasis"><em>/* circular= */</em></span> 0);
 
     <span class="emphasis"><em>/* Output the edge list of the graph. */</em></span>
     <span class="strong"><strong>printf</strong></span>("10-path graph:\n");
@@ -1985,7 +2244,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;graph);
 
     <span class="emphasis"><em>/* Create a 4-cycle graph. */</em></span>
-    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_ring" title="4.7. igraph_ring — Creates a cycle graph or a path graph.">igraph_ring</a></strong></span>(&amp;graph, 4, IGRAPH_UNDIRECTED, <span class="emphasis"><em>/* mutual= */</em></span> 0, <span class="emphasis"><em>/* circular= */</em></span> 1);
+    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_ring" title="4.8. igraph_ring — Creates a cycle graph or a path graph.">igraph_ring</a></strong></span>(&amp;graph, 4, IGRAPH_UNDIRECTED, <span class="emphasis"><em>/* mutual= */</em></span> 0, <span class="emphasis"><em>/* circular= */</em></span> 1);
 
     <span class="emphasis"><em>/* Output the edge list of the graph. */</em></span>
     <span class="strong"><strong>printf</strong></span>("\n4-cycle graph:\n");
@@ -2007,8 +2266,8 @@ int <span class="strong"><strong>main</strong></span>(void) {
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_path_graph"></a>4.8. <code class="function">igraph_path_graph</code> —  A path graph <code class="constant">P_n</code>.</h3></div></div></div>
-<a class="indexterm" name="id-1.12.5.10.2"></a><p>
+<a name="igraph_path_graph"></a>4.9. <code class="function">igraph_path_graph</code> —  A path graph <code class="constant">P_n</code>.</h3></div></div></div>
+<a class="indexterm" name="id-1.12.5.11.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
 igraph_error_t igraph_path_graph(
@@ -2026,7 +2285,7 @@ Creates the path graph <code class="constant">P_n</code> on <em class="parameter
 
 </p>
 <p>
-This is a convenience wrapper to <a class="link" href="igraph-Generators.html#igraph_ring" title="4.7. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>.
+This is a convenience wrapper to <a class="link" href="igraph-Generators.html#igraph_ring" title="4.8. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>.
 
 </p>
 <p><b>Arguments: </b>
@@ -2087,8 +2346,8 @@ Time complexity: O(|V|), the number of vertices in the graph.
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_cycle_graph"></a>4.9. <code class="function">igraph_cycle_graph</code> —  A cycle graph <code class="constant">C_n</code>.</h3></div></div></div>
-<a class="indexterm" name="id-1.12.5.11.2"></a><p>
+<a name="igraph_cycle_graph"></a>4.10. <code class="function">igraph_cycle_graph</code> —  A cycle graph <code class="constant">C_n</code>.</h3></div></div></div>
+<a class="indexterm" name="id-1.12.5.12.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
 igraph_error_t igraph_cycle_graph(
@@ -2112,7 +2371,7 @@ connected directed two-cycle contains parallel edges.
 
 </p>
 <p>
-This is a convenience wrapper to <a class="link" href="igraph-Generators.html#igraph_ring" title="4.7. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>.
+This is a convenience wrapper to <a class="link" href="igraph-Generators.html#igraph_ring" title="4.8. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>.
 
 </p>
 <p><b>Arguments: </b>
@@ -2173,8 +2432,8 @@ Time complexity: O(|V|), the number of vertices in the graph.
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_lcf"></a>4.10. <code class="function">igraph_lcf</code> —  Creates a graph from LCF notation.</h3></div></div></div>
-<a class="indexterm" name="id-1.12.5.12.2"></a><p>
+<a name="igraph_lcf"></a>4.11. <code class="function">igraph_lcf</code> —  Creates a graph from LCF notation.</h3></div></div></div>
+<a class="indexterm" name="id-1.12.5.13.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
 igraph_error_t igraph_lcf(igraph_t *graph, igraph_int_t n,
@@ -2214,7 +2473,8 @@ the shifts should be performed. See
 <td><p>
   Integer constant giving the number of vertices. This
    is normally set to the number of shifts multiplied by the
-   number of repeats.
+   number of repeats. It must not be negative, and it must be
+   positive if there are shifts to apply.
 </p></td>
 </tr>
 <tr>
@@ -2258,7 +2518,7 @@ the shifts should be performed. See
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_lcf_small" title="4.11. igraph_lcf_small — Shorthand to create a graph from LCF notation, giving shifts as the arguments."><code class="function">igraph_lcf_small()</code></a>, <a class="link" href="igraph-Generators.html#igraph_extended_chordal_ring" title="4.13. igraph_extended_chordal_ring — Create an extended chordal ring."><code class="function">igraph_extended_chordal_ring()</code></a>
+  <a class="link" href="igraph-Generators.html#igraph_lcf_small" title="4.12. igraph_lcf_small — Shorthand to create a graph from LCF notation, giving shifts as the arguments."><code class="function">igraph_lcf_small()</code></a>, <a class="link" href="igraph-Generators.html#igraph_extended_chordal_ring" title="4.14. igraph_extended_chordal_ring — Creates an extended chordal ring."><code class="function">igraph_extended_chordal_ring()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -2271,8 +2531,8 @@ the number of edges.
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_lcf_small"></a>4.11. <code class="function">igraph_lcf_small</code> —  Shorthand to create a graph from LCF notation, giving shifts as the arguments.</h3></div></div></div>
-<a class="indexterm" name="id-1.12.5.13.2"></a><p>
+<a name="igraph_lcf_small"></a>4.12. <code class="function">igraph_lcf_small</code> —  Shorthand to create a graph from LCF notation, giving shifts as the arguments.</h3></div></div></div>
+<a class="indexterm" name="id-1.12.5.14.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
 igraph_error_t igraph_lcf_small(igraph_t *graph, igraph_int_t n, ...);
@@ -2284,7 +2544,7 @@ igraph_error_t igraph_lcf_small(igraph_t *graph, igraph_int_t n, ...);
 
 
 This function provides a shorthand to give the shifts of the LCF notation
-directly as function arguments. See <a class="link" href="igraph-Generators.html#igraph_lcf" title="4.10. igraph_lcf — Creates a graph from LCF notation."><code class="function">igraph_lcf()</code></a> for an explanation
+directly as function arguments. See <a class="link" href="igraph-Generators.html#igraph_lcf" title="4.11. igraph_lcf — Creates a graph from LCF notation."><code class="function">igraph_lcf()</code></a> for an explanation
 of LCF notation.
 
 </p>
@@ -2305,7 +2565,8 @@ of LCF notation.
 <tr>
 <td><p><span class="term"><em class="parameter"><code>n</code></em>:</span></p></td>
 <td><p>
-  Integer, the number of vertices in the graph.
+  Integer, the number of vertices in the graph. It must not
+   be negative, and it must be positive if there are shifts to apply.
 </p></td>
 </tr>
 <tr>
@@ -2344,9 +2605,9 @@ of LCF notation.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  See <a class="link" href="igraph-Generators.html#igraph_lcf" title="4.10. igraph_lcf — Creates a graph from LCF notation."><code class="function">igraph_lcf()</code></a> for a similar function using an
-<a class="link" href="igraph-Data-structures.html#igraph_vector_t" title="2.1.  About igraph_vector_t objects"><code class="function">igraph_vector_t</code></a> instead of the variable length argument list;
-<a class="link" href="igraph-Generators.html#igraph_circulant" title="4.12. igraph_circulant — Creates a circulant graph."><code class="function">igraph_circulant()</code></a> to create circulant graphs.
+  See <a class="link" href="igraph-Generators.html#igraph_lcf" title="4.11. igraph_lcf — Creates a graph from LCF notation."><code class="function">igraph_lcf()</code></a> for a similar function using an
+<a class="link" href="igraph-Data-structures.html#igraph_vector_t" title="2.1.  About igraph_vector_t objects"><code class="function">igraph_vector_t</code></a> instead of the variable-length argument list;
+<a class="link" href="igraph-Generators.html#igraph_circulant" title="4.13. igraph_circulant — Creates a circulant graph."><code class="function">igraph_circulant()</code></a> to create circulant graphs.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -2358,7 +2619,7 @@ of edges.
 </p>
 <div class="hideshow" onClick="toggle(this, event)">
 <div class="example">
-<a name="id-1.12.5.13.10.1"></a><p class="title"><b>Example 11.6.  File <code class="code">examples/simple/igraph_lcf.c</code></b></p>
+<a name="id-1.12.5.14.10.1"></a><p class="title"><b>Example 11.6.  File <code class="code">examples/simple/igraph_lcf.c</code></b></p>
 <div class="example-contents">
 <pre class="programlisting"><span class="strong"><strong>#include</strong></span> &lt;igraph.h&gt;
 
@@ -2374,7 +2635,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="emphasis"><em>// Heawood graph through LCF notation: [5, -5]^7</em></span>
     <span class="emphasis"><em>// The number of vertices is normally the number of shifts</em></span>
     <span class="emphasis"><em>// multiplied by the number of repeats, in this case 2*7 = 14.</em></span>
-    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_lcf_small" title="4.11. igraph_lcf_small — Shorthand to create a graph from LCF notation, giving shifts as the arguments.">igraph_lcf_small</a></strong></span>(&amp;g1,
+    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_lcf_small" title="4.12. igraph_lcf_small — Shorthand to create a graph from LCF notation, giving shifts as the arguments.">igraph_lcf_small</a></strong></span>(&amp;g1,
                      <span class="emphasis"><em>/* n */</em></span> 14,
                      <span class="emphasis"><em>/* shifts */</em></span> 5, -5,
                      <span class="emphasis"><em>/* repeats */</em></span> 7,
@@ -2382,12 +2643,12 @@ int <span class="strong"><strong>main</strong></span>(void) {
 
     <span class="strong"><strong>printf</strong></span>("edges:\n");
     <span class="strong"><strong>igraph_vector_int_init</strong></span>(&amp;edges, 0);
-    <span class="strong"><strong><a class="link" href="igraph-Structural.html#igraph_get_edgelist" title="26.11. igraph_get_edgelist — The list of edges in a graph.">igraph_get_edgelist</a></strong></span>(&amp;g1, &amp;edges, false);
+    <span class="strong"><strong><a class="link" href="igraph-Structural.html#igraph_get_edgelist" title="26.12. igraph_get_edgelist — The list of edges in a graph.">igraph_get_edgelist</a></strong></span>(&amp;g1, &amp;edges, false);
     <span class="strong"><strong>igraph_vector_int_print</strong></span>(&amp;edges);
     <span class="strong"><strong>igraph_vector_int_destroy</strong></span>(&amp;edges);
 
     <span class="emphasis"><em>// Built-in Heawood graph:</em></span>
-    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_famous" title="8.1. igraph_famous — Create a famous graph by simply providing its name.">igraph_famous</a></strong></span>(&amp;g2, "Heawood");
+    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_famous" title="8.1. igraph_famous — Creates a famous graph by simply providing its name.">igraph_famous</a></strong></span>(&amp;g2, "Heawood");
     <span class="strong"><strong><a class="link" href="igraph-Isomorphism.html#igraph_isomorphic" title="1.1. igraph_isomorphic — Are two graphs isomorphic?">igraph_isomorphic</a></strong></span>(&amp;g1, &amp;g2, &amp;iso);
     <span class="strong"><strong>printf</strong></span>("isomorphic: %s\n", iso ? "true" : "false");
     <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;g2);
@@ -2407,11 +2668,14 @@ int <span class="strong"><strong>main</strong></span>(void) {
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_circulant"></a>4.12. <code class="function">igraph_circulant</code> —  Creates a circulant graph.</h3></div></div></div>
-<a class="indexterm" name="id-1.12.5.14.2"></a><p>
+<a name="igraph_circulant"></a>4.13. <code class="function">igraph_circulant</code> —  Creates a circulant graph.</h3></div></div></div>
+<a class="indexterm" name="id-1.12.5.15.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
-igraph_error_t igraph_circulant(igraph_t *graph, igraph_int_t n, const igraph_vector_int_t *shifts, igraph_bool_t directed);
+igraph_error_t igraph_circulant(
+        igraph_t *graph,
+        igraph_int_t n, const igraph_vector_int_t *shifts,
+        igraph_bool_t directed);
 </pre></div>
 <p>
 </p>
@@ -2491,8 +2755,8 @@ multi-edges or self-loops.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_ring" title="4.7. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>, <a class="link" href="igraph-Generators.html#igraph_generalized_petersen" title="9.3. igraph_generalized_petersen — Creates a Generalized Petersen graph."><code class="function">igraph_generalized_petersen()</code></a>,
-<a class="link" href="igraph-Generators.html#igraph_extended_chordal_ring" title="4.13. igraph_extended_chordal_ring — Create an extended chordal ring."><code class="function">igraph_extended_chordal_ring()</code></a>, <a class="link" href="igraph-Generators.html#igraph_lcf" title="4.10. igraph_lcf — Creates a graph from LCF notation."><code class="function">igraph_lcf()</code></a>
+  <a class="link" href="igraph-Generators.html#igraph_ring" title="4.8. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>, <a class="link" href="igraph-Generators.html#igraph_generalized_petersen" title="9.3. igraph_generalized_petersen — Creates a generalized Petersen graph."><code class="function">igraph_generalized_petersen()</code></a>,
+<a class="link" href="igraph-Generators.html#igraph_extended_chordal_ring" title="4.14. igraph_extended_chordal_ring — Creates an extended chordal ring."><code class="function">igraph_extended_chordal_ring()</code></a>, <a class="link" href="igraph-Generators.html#igraph_lcf" title="4.11. igraph_lcf — Creates a graph from LCF notation."><code class="function">igraph_lcf()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -2505,8 +2769,8 @@ of shifts.
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_extended_chordal_ring"></a>4.13. <code class="function">igraph_extended_chordal_ring</code> —  Create an extended chordal ring.</h3></div></div></div>
-<a class="indexterm" name="id-1.12.5.15.2"></a><p>
+<a name="igraph_extended_chordal_ring"></a>4.14. <code class="function">igraph_extended_chordal_ring</code> —  Creates an extended chordal ring.</h3></div></div></div>
+<a class="indexterm" name="id-1.12.5.16.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
 igraph_error_t igraph_extended_chordal_ring(
@@ -2534,7 +2798,7 @@ can be simplified using <a class="link" href="igraph-Operators.html#igraph_simpl
 </p>
 <p>
 See also Kotsis, G: Interconnection Topologies for Parallel Processing
-Systems, PARS Mitteilungen 11, 1-6, 1993. The igraph extended chordal
+Systems, PARS Mitteilungen 11, 1–6, 1993. The igraph extended chordal
 rings are not identical to the ones in the paper. In igraph
 the matrix specifies which edges to add. In the paper, a condition is
 specified which should simultaneously hold between two endpoints and
@@ -2606,7 +2870,7 @@ the reverse endpoints.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_ring" title="4.7. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>, <a class="link" href="igraph-Generators.html#igraph_lcf" title="4.10. igraph_lcf — Creates a graph from LCF notation."><code class="function">igraph_lcf()</code></a>, <a class="link" href="igraph-Generators.html#igraph_circulant" title="4.12. igraph_circulant — Creates a circulant graph."><code class="function">igraph_circulant()</code></a>
+  <a class="link" href="igraph-Generators.html#igraph_ring" title="4.8. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>, <a class="link" href="igraph-Generators.html#igraph_lcf" title="4.11. igraph_lcf — Creates a graph from LCF notation."><code class="function">igraph_lcf()</code></a>, <a class="link" href="igraph-Generators.html#igraph_circulant" title="4.13. igraph_circulant — Creates a circulant graph."><code class="function">igraph_circulant()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -2635,8 +2899,9 @@ of edges.
 <a class="indexterm" name="id-1.12.6.3.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
-igraph_error_t igraph_kary_tree(igraph_t *graph, igraph_int_t n, igraph_int_t children,
-                igraph_tree_mode_t type);
+igraph_error_t igraph_kary_tree(igraph_t *graph,
+                                igraph_int_t n, igraph_int_t children,
+                                igraph_tree_mode_t type);
 </pre></div>
 <p>
 </p>
@@ -2744,7 +3009,7 @@ which is not considered to be a tree by <a class="link" href="igraph-Structural.
 <td><p>
   Error code:
         <code class="constant">IGRAPH_EINVAL</code>: invalid number of vertices.
-        <code class="constant">IGRAPH_INVMODE</code>: invalid mode argument.
+        <code class="constant">IGRAPH_EINVMODE</code>: invalid mode argument.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -2828,7 +3093,7 @@ igraph_error_t igraph_symmetric_tree(igraph_t *graph, const igraph_vector_int_t 
 
 
 This function creates a tree in which all vertices at distance <code class="constant">d</code> from the
-root have <em class="parameter"><code>branching_counts</code></em>[d] children.
+root have <code class="literal">branches[d]</code> children.
 
 </p>
 <p><b>Arguments: </b>
@@ -2910,7 +3175,7 @@ root have <em class="parameter"><code>branching_counts</code></em>[d] children.
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
   Error code:
-        <code class="constant">IGRAPH_INVMODE</code>: invalid mode argument.
+        <code class="constant">IGRAPH_EINVMODE</code>: invalid mode argument.
         <code class="constant">IGRAPH_EINVAL</code>: invalid number of children.
   </p></td>
 </tr></tbody>
@@ -2988,7 +3253,9 @@ int <span class="strong"><strong>main</strong></span>(void) {
 <a class="indexterm" name="id-1.12.6.5.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
-igraph_error_t igraph_regular_tree(igraph_t *graph, igraph_int_t h, igraph_int_t k, igraph_tree_mode_t type);
+igraph_error_t igraph_regular_tree(igraph_t *graph,
+                                   igraph_int_t h, igraph_int_t k,
+                                   igraph_tree_mode_t type);
 </pre></div>
 <p>
 </p>
@@ -2998,7 +3265,7 @@ igraph_error_t igraph_regular_tree(igraph_t *graph, igraph_int_t h, igraph_int_t
 
 All vertices of a regular tree, except its leaves, have the same total degree <em class="parameter"><code>k</code></em>.
 This is different from a k-ary tree (<a class="link" href="igraph-Generators.html#igraph_kary_tree" title="5.1. igraph_kary_tree — Creates a k-ary tree in which almost all vertices have k children."><code class="function">igraph_kary_tree()</code></a>), where all
-vertices have the same number of children, thus the degre of the root is
+vertices have the same number of children, thus the degree of the root is
 one less than the degree of the other internal vertices. Regular trees
 are also referred to as Bethe lattices.
 
@@ -3185,7 +3452,7 @@ is found to encode a cycle or a self-loop, an error is raised.
 Several igraph functions produce such vectors, such as graph traversal
 functions (<a class="link" href="igraph-Visitors.html#igraph_bfs" title="1.1. igraph_bfs — Breadth-first search."><code class="function">igraph_bfs()</code></a> and <a class="link" href="igraph-Visitors.html#igraph_dfs" title="2.1. igraph_dfs — Depth-first search."><code class="function">igraph_dfs()</code></a>), shortest path functions
 that construct a shortest path tree, as well as some other specialized
-functions like <a class="link" href="igraph-Flows.html#igraph_dominator_tree" title="1.3. igraph_dominator_tree — Calculates the dominator tree of a flowgraph."><code class="function">igraph_dominator_tree()</code></a> or <a class="link" href="igraph-Flows.html#igraph_cohesive_blocks" title="6.1. igraph_cohesive_blocks — Identifies the hierarchical cohesive block structure of a graph."><code class="function">igraph_cohesive_blocks()</code></a>.
+functions like <a class="link" href="igraph-Structural.html#igraph_dominator_tree" title="8.8. igraph_dominator_tree — Calculates the dominator tree of a flowgraph."><code class="function">igraph_dominator_tree()</code></a> or <a class="link" href="igraph-Flows.html#igraph_cohesive_blocks" title="6.1. igraph_cohesive_blocks — Identifies the hierarchical cohesive block structure of a graph."><code class="function">igraph_cohesive_blocks()</code></a>.
 Vertices which do not have parents (i.e. roots) get a negative entry in the
 <em class="parameter"><code>parents</code></em> vector.
 
@@ -3318,7 +3585,7 @@ igraph_error_t igraph_from_prufer(igraph_t *graph, const igraph_vector_int_t *pr
 
 
 A Prüfer sequence is a unique sequence of integers associated
-with a labelled tree. A tree on <code class="literal">n</code> vertices can be represented
+with a labeled tree. A tree on <code class="literal">n</code> vertices can be represented
 by a sequence of <code class="literal">n-2</code> integers, each between <code class="literal">0</code> and
 <code class="literal">n-1</code> (inclusive).
 
@@ -3344,7 +3611,7 @@ Linear-time Algorithms for Encoding Trees as Sequences of Node Labels
 <tr>
 <td><p><span class="term"><em class="parameter"><code>prufer</code></em>:</span></p></td>
 <td><p>
-  The Prüfer sequence
+  The Prüfer sequence.
 </p></td>
 </tr>
 </tbody>
@@ -3381,7 +3648,7 @@ Linear-time Algorithms for Encoding Trees as Sequences of Node Labels
 <td><p><span class="term"><code class="constant">IGRAPH_EINVAL</code></span></p></td>
 <td><p>
 
-            invalid Prüfer sequence given
+            invalid Prüfer sequence given.
          
 </p></td>
 </tr>
@@ -3404,7 +3671,7 @@ Linear-time Algorithms for Encoding Trees as Sequences of Node Labels
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Structural.html#igraph_to_prufer" title="16.5. igraph_to_prufer — Converts a tree to its Prüfer sequence."><code class="function">igraph_to_prufer()</code></a>, <a class="link" href="igraph-Generators.html#igraph_kary_tree" title="5.1. igraph_kary_tree — Creates a k-ary tree in which almost all vertices have k children."><code class="function">igraph_kary_tree()</code></a>, <a class="link" href="igraph-Games.html#igraph_tree_game" title="6.4. igraph_tree_game — Generates a random tree with the given number of nodes."><code class="function">igraph_tree_game()</code></a>
+  <a class="link" href="igraph-Structural.html#igraph_to_prufer" title="16.5. igraph_to_prufer — Converts a tree to its Prüfer sequence."><code class="function">igraph_to_prufer()</code></a>, <a class="link" href="igraph-Generators.html#igraph_kary_tree" title="5.1. igraph_kary_tree — Creates a k-ary tree in which almost all vertices have k children."><code class="function">igraph_kary_tree()</code></a>, <a class="link" href="igraph-Games.html#igraph_tree_game" title="6.4. igraph_tree_game — Generates a random tree with the given number of nodes."><code class="function">igraph_tree_game()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -3460,7 +3727,7 @@ ordering. This step is repeated until all degrees have been connected up.
 <p>
 Loopless multigraphs are generated using an analogous algorithm: an arbitrary
 vertex is chosen, and it is connected with a single connection to a highest
-remaining degee vertex. If self-loops are also allowed, the same algorithm
+remaining degree vertex. If self-loops are also allowed, the same algorithm
 is used, but if a non-zero vertex remains at the end of the procedure, the
 graph is completed by adding self-loops to it. Thus, the result will contain
 at most one vertex with self-loops.
@@ -3474,7 +3741,7 @@ for constructing trees with a given degree sequence.
 
 </p>
 <p>
-For a undirected simple graph, the time complexity is O(V + alpha(V) * E).
+For an undirected simple graph, the time complexity is O(V + alpha(V) * E).
 For an undirected multi graph, the time complexity is O(V * E + V log V).
 For a directed graph, the time complexity is O(E + V^2 log V).
 
@@ -3487,7 +3754,7 @@ References:
 V. Havel:
 Poznámka o existenci konečných grafů (A remark on the existence of finite graphs),
 Časopis pro pěstování matematiky 80, 477-480 (1955).
-<a class="ulink" href="http://eudml.org/doc/19050" target="_top">http://eudml.org/doc/19050</a>
+<a class="ulink" href="https://eudml.org/doc/19050" target="_top">https://eudml.org/doc/19050</a>
 
 </p>
 <p>
@@ -3506,7 +3773,7 @@ Discrete Mathematics 6, 1 (1973).
 P. L. Erdős, I. Miklós, Z. Toroczkai:
 A simple Havel-Hakimi type algorithm to realize graphical degree sequences of directed graphs,
 The Electronic Journal of Combinatorics 17.1 (2010).
-<a class="ulink" href="http://eudml.org/doc/227072" target="_top">http://eudml.org/doc/227072</a>
+<a class="ulink" href="https://eudml.org/doc/227072" target="_top">https://eudml.org/doc/227072</a>
 
 </p>
 <p>
@@ -3616,7 +3883,7 @@ Connectedness matters: construction and exact random sampling of connected netwo
          In the undirected case, this method is guaranteed to generate a
          connected graph, regardless of whether multi-edges are allowed,
          provided that a connected realization exists (see Horvát and Modes,
-         2021, as well as <a class="ulink" href="http://szhorvat.net/pelican/hh-connected-graphs.html" target="_top">http://szhorvat.net/pelican/hh-connected-graphs.html</a>).
+         2021, as well as <a class="ulink" href="https://szhorvat.net/pelican/hh-connected-graphs.html" target="_top">https://szhorvat.net/pelican/hh-connected-graphs.html</a>).
          This method can be used to construct a tree from its degrees.
          In the directed case it tends to generate weakly connected graphs,
          but this is not guaranteed.
@@ -3720,7 +3987,7 @@ Connectedness matters: construction and exact random sampling of connected netwo
 <td><p>
   <a class="link" href="igraph-Structural.html#igraph_is_graphical" title="10.1. igraph_is_graphical — Is there a graph with the given degree sequence?"><code class="function">igraph_is_graphical()</code></a> to test graphicality without generating a graph;
     <a class="link" href="igraph-Generators.html#igraph_realize_bipartite_degree_sequence" title="6.2. igraph_realize_bipartite_degree_sequence — Generates a bipartite graph with the given bidegree sequence."><code class="function">igraph_realize_bipartite_degree_sequence()</code></a> to create bipartite graphs
-         from two degree sequence;
+         from two degree sequences;
     <a class="link" href="igraph-Games.html#igraph_degree_sequence_game" title="4.1. igraph_degree_sequence_game — Generates a random graph with a given degree sequence."><code class="function">igraph_degree_sequence_game()</code></a> to generate random graphs with a given
          degree sequence;
     <a class="link" href="igraph-Games.html#igraph_k_regular_game" title="4.2. igraph_k_regular_game — Generates a random graph where each vertex has the same degree."><code class="function">igraph_k_regular_game()</code></a> to generate random regular graphs;
@@ -3747,7 +4014,7 @@ int <span class="strong"><strong>main</strong></span>(void){
     <span class="emphasis"><em>/* Initialize the library. */</em></span>
     <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_setup" title="4.1. igraph_setup — Initializes the igraph library.">igraph_setup</a></strong></span>();
 
-    <span class="strong"><strong><a class="link" href="igraph-Random.html#igraph_rng_seed" title="3.3. igraph_rng_seed — Seeds a random number generator.">igraph_rng_seed</a></strong></span>(<span class="strong"><strong><a class="link" href="igraph-Random.html#igraph_rng_default" title="2.1. igraph_rng_default — Query the default random number generator.">igraph_rng_default</a></strong></span>(), 42);
+    <span class="strong"><strong><a class="link" href="igraph-Random.html#igraph_rng_seed" title="3.3. igraph_rng_seed — Seeds a random number generator.">igraph_rng_seed</a></strong></span>(<span class="strong"><strong><a class="link" href="igraph-Random.html#igraph_rng_default" title="2.1. igraph_rng_default — Queries the default random number generator.">igraph_rng_default</a></strong></span>(), 42);
     <span class="strong"><strong>printf</strong></span>("Demonstration of difference in assortativities of graphs with the same degree sequence but different linkages:\n\nInitial graph based on the Barabasi-Albert model with %" IGRAPH_PRId " nodes.\n", nodes);
 
     <span class="emphasis"><em>/* Graph 1 generated by a randomized graph generator */</em></span>
@@ -3905,7 +4172,7 @@ come first, followed by <em class="parameter"><code>degrees2</code></em>.
 <td><p>
 
          The vertex with the largest remaining degree is selected first, from
-         either parition. The result is usually a graph with high positive degree
+         either partition. The result is usually a graph with high positive degree
          assortativity, and is often disconnected.
          
 </p></td>
@@ -4058,7 +4325,7 @@ where |V| is the number of vertices and |E| is the number of edges.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.4. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a>, <a class="link" href="igraph-Generators.html#igraph_star" title="4.1. igraph_star — Creates a star graph, every vertex connects only to the center."><code class="function">igraph_star()</code></a>, <a class="link" href="igraph-Generators.html#igraph_kary_tree" title="5.1. igraph_kary_tree — Creates a k-ary tree in which almost all vertices have k children."><code class="function">igraph_kary_tree()</code></a>
+  <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.5. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a>, <a class="link" href="igraph-Generators.html#igraph_star" title="4.1. igraph_star — Creates a star graph, every vertex connects only to the center."><code class="function">igraph_star()</code></a>, <a class="link" href="igraph-Generators.html#igraph_kary_tree" title="5.1. igraph_kary_tree — Creates a k-ary tree in which almost all vertices have k children."><code class="function">igraph_kary_tree()</code></a>
 for creating other regular structures.
   </p></td>
 </tr></tbody>
@@ -4167,7 +4434,7 @@ created, and it is just a complete graph.
 <tr>
 <td><p><span class="term"><em class="parameter"><code>directed</code></em>:</span></p></td>
 <td><p>
-  Whether to created a directed graph. If false an
+  Whether to create a directed graph. If false, an
    undirected graph is created.
 </p></td>
 </tr>
@@ -4200,7 +4467,7 @@ created, and it is just a complete graph.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_full" title="7.1. igraph_full — Creates a full graph (complete graph)."><code class="function">igraph_full()</code></a>
+  <a class="link" href="igraph-Generators.html#igraph_full" title="7.1. igraph_full — Creates a full graph (complete graph)."><code class="function">igraph_full()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -4273,10 +4540,10 @@ creates a complete multipartite graph.
 <td><p><span class="term"><em class="parameter"><code>mode</code></em>:</span></p></td>
 <td><p>
   A constant that gives the type of connections for
-  directed graphs. If <code class="constant">IGRAPH_OUT</code>, then edges point from vertices
-  of low-index vertices to high-index vertices; if
+  directed graphs. If <code class="constant">IGRAPH_OUT</code>, then edges point from
+  low-index vertices to high-index vertices; if
   <code class="constant">IGRAPH_IN</code>, then the opposite direction is realized;
-  <code class="constant">IGRAPH_ALL</code>, then mutual edges will be created.
+  if <code class="constant">IGRAPH_ALL</code>, then mutual edges will be created.
 </p></td>
 </tr>
 </tbody>
@@ -4343,7 +4610,7 @@ that the sizes of the partitions are as close to equal as possible.
 </p>
 <p>
 The Turán graph with <em class="parameter"><code>n</code></em> vertices and <em class="parameter"><code>r</code></em> partitions is the densest
-graph on <em class="parameter"><code>n</code></em>  vertices that does not contain a clique of size
+graph on <em class="parameter"><code>n</code></em> vertices that does not contain a clique of size
 <code class="literal">r+1</code>.
 
 </p>
@@ -4434,13 +4701,13 @@ edges.
 <div class="titlepage"><div><div><h2 class="title" style="clear: both">
 <a name="pre-defined-generators"></a>8. Pre-defined graphs</h2></div></div></div>
 <div class="toc"><dl class="toc">
-<dt><span class="section"><a href="igraph-Generators.html#igraph_famous">8.1. <code class="function">igraph_famous</code> —  Create a famous graph by simply providing its name.</a></span></dt>
-<dt><span class="section"><a href="igraph-Generators.html#igraph_atlas">8.2. <code class="function">igraph_atlas</code> —  Create a small graph from the <span class="quote">“<span class="quote">Graph Atlas</span>”</span>.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_famous">8.1. <code class="function">igraph_famous</code> —  Creates a famous graph by simply providing its name.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_atlas">8.2. <code class="function">igraph_atlas</code> —  Creates a small graph from the <span class="quote">“<span class="quote">Graph Atlas</span>”</span>.</a></span></dt>
 </dl></div>
 <p>These functions return graphs from various graph collections.</p>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_famous"></a>8.1. <code class="function">igraph_famous</code> —  Create a famous graph by simply providing its name.</h3></div></div></div>
+<a name="igraph_famous"></a>8.1. <code class="function">igraph_famous</code> —  Creates a famous graph by simply providing its name.</h3></div></div></div>
 <a class="indexterm" name="id-1.12.9.3.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
@@ -4455,7 +4722,7 @@ igraph_error_t igraph_famous(igraph_t *graph, const char *name);
 </p>
 <p>
 The name of the graph can be simply supplied as a string.
-Note that this function creates graphs which don't take any parameters,
+Note that this function creates graphs which don't take any parameters;
 there are separate functions for graphs with parameters, e.g. <a class="link" href="igraph-Generators.html#igraph_full" title="7.1. igraph_full — Creates a full graph (complete graph)."><code class="function">igraph_full()</code></a> for creating a full graph.
 
 </p>
@@ -4539,8 +4806,8 @@ The following graphs are supported:
 <td><p><span class="term"><code class="constant">Franklin</code></span></p></td>
 <td><p>
 
-          This is a graph whose embedding to the Klein
-          bottle can be colored with six colors, it is a
+          This is a graph whose embedding on the Klein
+          bottle can be colored with six colors; it is a
           counterexample to the necessity of the Heawood
           conjecture on a Klein bottle. It has 12 vertices and 18
           edges.
@@ -4597,7 +4864,7 @@ The following graphs are supported:
 <td><p>
 
           The house graph is a 5-vertex, 6-edge graph, the
-          schematic draw of a house if drawn properly, basically a
+          schematic drawing of a house if drawn properly, basically a
           triangle on top of a square.
   
 </p></td>
@@ -4627,7 +4894,8 @@ The following graphs are supported:
           A social network with 10 vertices and 18 edges.
           Krackhardt, D. Assessing the Political Landscape:
           Structure, Cognition, and Power in Organizations.
-          Admin. Sci. Quart. 35, 342-369, 1990.
+          Admin. Sci. Quart. 35, 342–369, 1990.
+          <a class="ulink" href="https://doi.org/10.2307/2393394" target="_top">https://doi.org/10.2307/2393394</a>
   
 </p></td>
 </tr>
@@ -4635,7 +4903,7 @@ The following graphs are supported:
 <td><p><span class="term"><code class="constant">Levi</code></span></p></td>
 <td><p>
 
-          The graph is a 4-arc transitive cubic graph, it has
+          The graph is a 4-arc transitive cubic graph; it has
           30 vertices and 45 edges.
   
 </p></td>
@@ -4645,7 +4913,7 @@ The following graphs are supported:
 <td><p>
 
           The McGee graph is the unique 3-regular 7-cage
-          graph, it has 24 vertices and 36 edges.
+          graph; it has 24 vertices and 36 edges.
   
 </p></td>
 </tr>
@@ -4734,7 +5002,7 @@ The following graphs are supported:
 <td><p>
 
           The smallest hypotraceable graph,
-          on 34 vertices and 52 edges. A hypotracable graph does
+          on 34 vertices and 52 edges. A hypotraceable graph does
           not contain a Hamiltonian path but after removing any
           single vertex from it the remainder always contains a
           Hamiltonian path. A graph containing a Hamiltonian path
@@ -4781,7 +5049,8 @@ The following graphs are supported:
           karate club at a US university in the 1970s. See
           W. W. Zachary, An information flow model for conflict and
           fission in small groups, Journal of Anthropological
-          Research 33, 452-473 (1977).
+          Research 33, 452–473 (1977).
+          <a class="ulink" href="https://doi.org/10.1086/jar.33.4.3629752" target="_top">https://doi.org/10.1086/jar.33.4.3629752</a>
 
 </p></td>
 </tr>
@@ -4808,7 +5077,7 @@ The following graphs are supported:
 <td><p><span class="term"><em class="parameter"><code>name</code></em>:</span></p></td>
 <td><p>
   Character constant, the name of the graph to be
-    created, it is case insensitive.
+    created. It is case-insensitive.
 </p></td>
 </tr>
 </tbody>
@@ -4842,7 +5111,7 @@ The following graphs are supported:
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
   Other functions for creating graph structures:
-<a class="link" href="igraph-Generators.html#igraph_ring" title="4.7. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>, <a class="link" href="igraph-Generators.html#igraph_kary_tree" title="5.1. igraph_kary_tree — Creates a k-ary tree in which almost all vertices have k children."><code class="function">igraph_kary_tree()</code></a>, <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.4. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a>,
+<a class="link" href="igraph-Generators.html#igraph_ring" title="4.8. igraph_ring — Creates a cycle graph or a path graph."><code class="function">igraph_ring()</code></a>, <a class="link" href="igraph-Generators.html#igraph_kary_tree" title="5.1. igraph_kary_tree — Creates a k-ary tree in which almost all vertices have k children."><code class="function">igraph_kary_tree()</code></a>, <a class="link" href="igraph-Generators.html#igraph_square_lattice" title="4.5. igraph_square_lattice — Arbitrary dimensional square lattices."><code class="function">igraph_square_lattice()</code></a>,
 <a class="link" href="igraph-Generators.html#igraph_full" title="7.1. igraph_full — Creates a full graph (complete graph)."><code class="function">igraph_full()</code></a>.
   </p></td>
 </tr></tbody>
@@ -4856,7 +5125,7 @@ of edges in the graph.
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_atlas"></a>8.2. <code class="function">igraph_atlas</code> —  Create a small graph from the <span class="quote">“<span class="quote">Graph Atlas</span>”</span>.</h3></div></div></div>
+<a name="igraph_atlas"></a>8.2. <code class="function">igraph_atlas</code> —  Creates a small graph from the <span class="quote">“<span class="quote">Graph Atlas</span>”</span>.</h3></div></div></div>
 <a class="indexterm" name="id-1.12.9.4.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
@@ -4874,7 +5143,7 @@ The graphs are listed:
      </p>
 <div class="orderedlist"><ol class="orderedlist" type="1">
 <li class="listitem"><p>
-in increasing order of number of vertices;
+in increasing order of the number of vertices;
      
 </p></li>
 <li class="listitem"><p>
@@ -4889,7 +5158,7 @@ for fixed numbers of vertices and edges, in lexicographically
      
 </p></li>
 <li class="listitem"><p>
-for fixed degree sequence, in increasing number of
+for a fixed degree sequence, in increasing number of
           automorphisms.
      
 </p></li>
@@ -4925,7 +5194,7 @@ Oxford University Press, 1998.
 <td><p><span class="term"><em class="parameter"><code>number</code></em>:</span></p></td>
 <td><p>
   The number of the graph to generate. Must be between 0 and
-   1252 (inclusive). Graphs on 0-7 vertices start at numbers 0, 1, 2, 4,
+   1252 (inclusive). Graphs on 0–7 vertices start at numbers 0, 1, 2, 4,
    8, 19, 53, and 209, respectively.
 </p></td>
 </tr>
@@ -4968,17 +5237,17 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="emphasis"><em>/* Initialize the library. */</em></span>
     <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_setup" title="4.1. igraph_setup — Initializes the igraph library.">igraph_setup</a></strong></span>();
 
-    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_atlas" title="8.2. igraph_atlas — Create a small graph from the “Graph Atlas”.">igraph_atlas</a></strong></span>(&amp;g, 45);
+    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_atlas" title="8.2. igraph_atlas — Creates a small graph from the “Graph Atlas”.">igraph_atlas</a></strong></span>(&amp;g, 45);
     <span class="strong"><strong><a class="link" href="igraph-Foreign.html#igraph_write_graph_edgelist" title="1.2. igraph_write_graph_edgelist — Writes the edge list of a graph to a file.">igraph_write_graph_edgelist</a></strong></span>(&amp;g, stdout);
     <span class="strong"><strong>printf</strong></span>("\n");
     <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;g);
 
-    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_atlas" title="8.2. igraph_atlas — Create a small graph from the “Graph Atlas”.">igraph_atlas</a></strong></span>(&amp;g, 0);
+    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_atlas" title="8.2. igraph_atlas — Creates a small graph from the “Graph Atlas”.">igraph_atlas</a></strong></span>(&amp;g, 0);
     <span class="strong"><strong><a class="link" href="igraph-Foreign.html#igraph_write_graph_edgelist" title="1.2. igraph_write_graph_edgelist — Writes the edge list of a graph to a file.">igraph_write_graph_edgelist</a></strong></span>(&amp;g, stdout);
     <span class="strong"><strong>printf</strong></span>("\n");
     <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;g);
 
-    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_atlas" title="8.2. igraph_atlas — Create a small graph from the “Graph Atlas”.">igraph_atlas</a></strong></span>(&amp;g, 1252);
+    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_atlas" title="8.2. igraph_atlas — Creates a small graph from the “Graph Atlas”.">igraph_atlas</a></strong></span>(&amp;g, 1252);
     <span class="strong"><strong><a class="link" href="igraph-Foreign.html#igraph_write_graph_edgelist" title="1.2. igraph_write_graph_edgelist — Writes the edge list of a graph to a file.">igraph_write_graph_edgelist</a></strong></span>(&amp;g, stdout);
     <span class="strong"><strong>printf</strong></span>("\n");
     <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;g);
@@ -4999,14 +5268,14 @@ int <span class="strong"><strong>main</strong></span>(void) {
 <div class="titlepage"><div><div><h2 class="title" style="clear: both">
 <a name="other-generators"></a>9. Other well-known graphs from graph theory</h2></div></div></div>
 <div class="toc"><dl class="toc">
-<dt><span class="section"><a href="igraph-Generators.html#igraph_de_bruijn">9.1. <code class="function">igraph_de_bruijn</code> —  Generate a de Bruijn graph.</a></span></dt>
-<dt><span class="section"><a href="igraph-Generators.html#igraph_kautz">9.2. <code class="function">igraph_kautz</code> —  Generate a Kautz graph.</a></span></dt>
-<dt><span class="section"><a href="igraph-Generators.html#igraph_generalized_petersen">9.3. <code class="function">igraph_generalized_petersen</code> —  Creates a Generalized Petersen graph.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_de_bruijn">9.1. <code class="function">igraph_de_bruijn</code> —  Generates a de Bruijn graph.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_kautz">9.2. <code class="function">igraph_kautz</code> —  Generates a Kautz graph.</a></span></dt>
+<dt><span class="section"><a href="igraph-Generators.html#igraph_generalized_petersen">9.3. <code class="function">igraph_generalized_petersen</code> —  Creates a generalized Petersen graph.</a></span></dt>
 <dt><span class="section"><a href="igraph-Generators.html#igraph_mycielski_graph">9.4. <code class="function">igraph_mycielski_graph</code> —  The Mycielski graph of order <em class="parameter"><code>k</code></em>.</a></span></dt>
 </dl></div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_de_bruijn"></a>9.1. <code class="function">igraph_de_bruijn</code> —  Generate a de Bruijn graph.</h3></div></div></div>
+<a name="igraph_de_bruijn"></a>9.1. <code class="function">igraph_de_bruijn</code> —  Generates a de Bruijn graph.</h3></div></div></div>
 <a class="indexterm" name="id-1.12.10.2.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
@@ -5019,7 +5288,7 @@ igraph_error_t igraph_de_bruijn(igraph_t *graph, igraph_int_t m, igraph_int_t n)
 
 
 A de Bruijn graph represents relationships between strings. An alphabet
-of <code class="constant">m</code> letters are used and strings of length <code class="constant">n</code> are considered.
+of <em class="parameter"><code>m</code></em> letters is used and strings of length <code class="constant">n</code> are considered.
 A vertex corresponds to every possible string and there is a directed edge
 from vertex <code class="constant">v</code> to vertex <code class="constant">w</code> if the string of <code class="constant">v</code> can be transformed into
 the string of <code class="constant">w</code> by removing its first letter and appending a letter to it.
@@ -5027,12 +5296,12 @@ the string of <code class="constant">w</code> by removing its first letter and a
 </p>
 <p>
 Please note that the graph will have <code class="constant">m</code> to the power <code class="constant">n</code> vertices and
-even more edges, so probably you don't want to supply too big numbers for
+even more edges, so probably you don't want to supply overly large values for
 <code class="constant">m</code> and <code class="constant">n</code>.
 
 </p>
 <p>
-De Bruijn graphs have some interesting properties, please see another source,
+De Bruijn graphs have some interesting properties; please see another source,
 e.g. Wikipedia for details.
 
 </p>
@@ -5092,7 +5361,7 @@ e.g. Wikipedia for details.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_kautz" title="9.2. igraph_kautz — Generate a Kautz graph."><code class="function">igraph_kautz()</code></a>.
+  <a class="link" href="igraph-Generators.html#igraph_kautz" title="9.2. igraph_kautz — Generates a Kautz graph."><code class="function">igraph_kautz()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -5104,7 +5373,7 @@ Time complexity: O(|V|+|E|), the number of vertices plus the number of edges.
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_kautz"></a>9.2. <code class="function">igraph_kautz</code> —  Generate a Kautz graph.</h3></div></div></div>
+<a name="igraph_kautz"></a>9.2. <code class="function">igraph_kautz</code> —  Generates a Kautz graph.</h3></div></div></div>
 <a class="indexterm" name="id-1.12.10.3.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
@@ -5116,8 +5385,8 @@ igraph_error_t igraph_kautz(igraph_t *graph, igraph_int_t m, igraph_int_t n);
 
 
 
-A Kautz graph is a labeled graph, vertices are labeled by strings
-of length <code class="constant">n</code>+1 above an alphabet with <code class="constant">m</code>+1 letters, with
+A Kautz graph is a labeled graph. Vertices are labeled by strings
+of length <code class="literal">n + 1</code> over an alphabet with <code class="literal">m + 1</code> letters, with
 the restriction that every two consecutive letters in the string
 must be different. There is a directed edge from a vertex <code class="constant">v</code> to
 another vertex <code class="constant">w</code> if it is possible to transform the string of
@@ -5127,7 +5396,7 @@ cannot equal the old letter, so there are no loops.
 
 </p>
 <p>
-Kautz graphs have some interesting properties, see e.g. Wikipedia
+Kautz graphs have some interesting properties; see, e.g., Wikipedia
 for details.
 
 </p>
@@ -5153,13 +5422,13 @@ will be stored here.
 <tr>
 <td><p><span class="term"><em class="parameter"><code>m</code></em>:</span></p></td>
 <td><p>
-  Integer, <code class="constant">m</code>+1 is the number of letters in the alphabet.
+  Integer, <code class="literal">m + 1</code> is the number of letters in the alphabet.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>n</code></em>:</span></p></td>
 <td><p>
-  Integer, <code class="constant">n</code>+1 is the length of the strings.
+  Integer, <code class="literal">n + 1</code> is the length of the strings.
 </p></td>
 </tr>
 </tbody>
@@ -5191,7 +5460,7 @@ will be stored here.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_de_bruijn" title="9.1. igraph_de_bruijn — Generate a de Bruijn graph."><code class="function">igraph_de_bruijn()</code></a>.
+  <a class="link" href="igraph-Generators.html#igraph_de_bruijn" title="9.1. igraph_de_bruijn — Generates a de Bruijn graph."><code class="function">igraph_de_bruijn()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -5205,7 +5474,7 @@ of edges and <code class="constant">m</code> and <code class="constant">n</code>
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_generalized_petersen"></a>9.3. <code class="function">igraph_generalized_petersen</code> —  Creates a Generalized Petersen graph.</h3></div></div></div>
+<a name="igraph_generalized_petersen"></a>9.3. <code class="function">igraph_generalized_petersen</code> —  Creates a generalized Petersen graph.</h3></div></div></div>
 <a class="indexterm" name="id-1.12.10.4.2"></a><p>
 </p>
 <div class="informalexample"><pre class="programlisting">
@@ -5236,7 +5505,7 @@ Reference:
 <p>
 M. E. Watkins,
 A Theorem on Tait Colorings with an Application to the Generalized Petersen Graphs,
-Journal of Combinatorial Theory 6, 152-164 (1969).
+Journal of Combinatorial Theory 6, 152–164 (1969).
 <a class="ulink" href="https://doi.org/10.1016%2FS0021-9800%2869%2980116-X" target="_top">https://doi.org/10.1016%2FS0021-9800%2869%2980116-X</a>
 
 </p>
@@ -5298,7 +5567,7 @@ positive and less than <code class="literal">n/2</code>.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Generators.html#igraph_famous" title="8.1. igraph_famous — Create a famous graph by simply providing its name."><code class="function">igraph_famous()</code></a> for the original Petersen graph.
+  <a class="link" href="igraph-Generators.html#igraph_famous" title="8.1. igraph_famous — Creates a famous graph by simply providing its name."><code class="function">igraph_famous()</code></a> for the original Petersen graph.
   </p></td>
 </tr></tbody>
 </table></div>
@@ -5324,7 +5593,7 @@ igraph_error_t igraph_mycielski_graph(igraph_t *graph, igraph_int_t k);
 
 The Mycielski graph of order <em class="parameter"><code>k</code></em>, denoted <code class="constant">M_k</code>, is a triangle-free graph on
 <em class="parameter"><code>k</code></em> vertices with chromatic number <em class="parameter"><code>k</code></em>. It is defined through the Mycielski
-construction described in the documentation of <a class="link" href="igraph-Operators.html#igraph_mycielskian" title="3.10. igraph_mycielskian — Generate the Mycielskian of a graph with k iterations."><code class="function">igraph_mycielskian()</code></a>.
+construction described in the documentation of <a class="link" href="igraph-Operators.html#igraph_mycielskian" title="3.10. igraph_mycielskian — Generates the Mycielskian of a graph with k iterations."><code class="function">igraph_mycielskian()</code></a>.
 
 </p>
 <p>
@@ -5413,7 +5682,7 @@ and 0 otherwise.
 <tbody><tr>
 <td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
 <td><p>
-  <a class="link" href="igraph-Operators.html#igraph_mycielskian" title="3.10. igraph_mycielskian — Generate the Mycielskian of a graph with k iterations."><code class="function">igraph_mycielskian()</code></a>.
+  <a class="link" href="igraph-Operators.html#igraph_mycielskian" title="3.10. igraph_mycielskian — Generates the Mycielskian of a graph with k iterations."><code class="function">igraph_mycielskian()</code></a>.
   </p></td>
 </tr></tbody>
 </table></div>

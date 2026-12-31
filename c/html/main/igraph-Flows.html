@@ -35,8 +35,7 @@ langversion: main
 <div class="toc"><dl class="toc">
 <dt><span class="section"><a href="igraph-Flows.html#igraph_maxflow">1.1. <code class="function">igraph_maxflow</code> —  Maximum network flow between a pair of vertices.</a></span></dt>
 <dt><span class="section"><a href="igraph-Flows.html#igraph_maxflow_value">1.2. <code class="function">igraph_maxflow_value</code> —  Maximum flow in a network with the push/relabel algorithm.</a></span></dt>
-<dt><span class="section"><a href="igraph-Flows.html#igraph_dominator_tree">1.3. <code class="function">igraph_dominator_tree</code> —  Calculates the dominator tree of a flowgraph.</a></span></dt>
-<dt><span class="section"><a href="igraph-Flows.html#igraph_maxflow_stats_t">1.4. <code class="function">igraph_maxflow_stats_t</code> —  Data structure holding statistics from the push-relabel maximum flow solver.</a></span></dt>
+<dt><span class="section"><a href="igraph-Flows.html#igraph_maxflow_stats_t">1.3. <code class="function">igraph_maxflow_stats_t</code> —  Data structure holding statistics from the push-relabel maximum flow solver.</a></span></dt>
 </dl></div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
@@ -58,7 +57,7 @@ igraph_error_t igraph_maxflow(const igraph_t *graph, igraph_real_t *value,
 
 
 This function implements the Goldberg-Tarjan algorithm for
-calculating value of the maximum flow in a directed or undirected
+calculating the value of the maximum flow in a directed or undirected
 graph. The algorithm was given in Andrew V. Goldberg, Robert
 E. Tarjan: A New Approach to the Maximum-Flow Problem, Journal of
 the ACM, 35(4), 921-940, 1988
@@ -106,7 +105,7 @@ value.
   If not a null pointer, then it must be a pointer to an
        initialized vector. The vector will be resized, and the flow
        on each edge will be placed in it, in the order of the edge
-       IDs. For undirected graphs this argument is bit trickier,
+       IDs. For undirected graphs this argument is a bit trickier,
        since for these the flow direction is not predetermined by
        the edge direction. For these graphs the elements of the
        <em class="parameter"><code>flow</code></em> vector can be negative, this means that the flow
@@ -147,20 +146,21 @@ value.
 <tr>
 <td><p><span class="term"><em class="parameter"><code>source</code></em>:</span></p></td>
 <td><p>
-  The id of the source vertex.
+  The ID of the source vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>target</code></em>:</span></p></td>
 <td><p>
-  The id of the target vertex.
+  The ID of the target vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>capacity</code></em>:</span></p></td>
 <td><p>
-  Vector containing the capacity of the edges. If <code class="constant">NULL</code>, then
-       every edge is considered to have capacity 1.0.
+  Vector containing the capacity of the edges. Capacities
+       must be non-negative. If <code class="constant">NULL</code>, then every edge is considered
+       to have capacity 1.
 </p></td>
 </tr>
 <tr>
@@ -196,6 +196,7 @@ used. In fact, this implementation runs much faster than the
 B. V. Cherkassky and A. V. Goldberg: On implementing the
 push-relabel method for the maximum flow problem, (Algorithmica,
 19:390--410, 1997) on all the graph classes I've tried.
+<a class="ulink" href="https://doi.org/10.1007/PL00009180" target="_top">https://doi.org/10.1007/PL00009180</a>
 
 </p>
 <p><b>See also: </b></p>
@@ -229,7 +230,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <a class="link" href="igraph-Data-structures.html#igraph_vector_t" title="2.1.  About igraph_vector_t objects">igraph_vector_t</a> capacity;
     igraph_int_t source, target;
     FILE *infile;
-    <a class="link" href="igraph-Flows.html#igraph_maxflow_stats_t" title="1.4. igraph_maxflow_stats_t — Data structure holding statistics from the push-relabel maximum flow solver.">igraph_maxflow_stats_t</a> stats;
+    <a class="link" href="igraph-Flows.html#igraph_maxflow_stats_t" title="1.3. igraph_maxflow_stats_t — Data structure holding statistics from the push-relabel maximum flow solver.">igraph_maxflow_stats_t</a> stats;
 
     <span class="emphasis"><em>/* Initialize the library. */</em></span>
     <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_setup" title="4.1. igraph_setup — Initializes the igraph library.">igraph_setup</a></strong></span>();
@@ -328,7 +329,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
     igraph_vector_int_t partition, partition2;
     <a class="link" href="igraph-Data-structures.html#igraph_vector_t" title="2.1.  About igraph_vector_t objects">igraph_vector_t</a> flow;
     igraph_int_t i;
-    <a class="link" href="igraph-Flows.html#igraph_maxflow_stats_t" title="1.4. igraph_maxflow_stats_t — Data structure holding statistics from the push-relabel maximum flow solver.">igraph_maxflow_stats_t</a> stats;
+    <a class="link" href="igraph-Flows.html#igraph_maxflow_stats_t" title="1.3. igraph_maxflow_stats_t — Data structure holding statistics from the push-relabel maximum flow solver.">igraph_maxflow_stats_t</a> stats;
 
     <span class="emphasis"><em>/* Initialize the library. */</em></span>
     <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_setup" title="4.1. igraph_setup — Initializes the igraph library.">igraph_setup</a></strong></span>();
@@ -397,7 +398,7 @@ igraph_error_t igraph_maxflow_value(const igraph_t *graph, igraph_real_t *value,
 
 
 This function implements the Goldberg-Tarjan algorithm for
-calculating value of the maximum flow in a directed or undirected
+calculating the value of the maximum flow in a directed or undirected
 graph. The algorithm was given in Andrew V. Goldberg, Robert
 E. Tarjan: A New Approach to the Maximum-Flow Problem, Journal of
 the ACM, 35(4), 921-940, 1988
@@ -424,6 +425,7 @@ According to a theorem by Ford and Fulkerson
 network. Canadian J. Math., 8:399-404, 1956.) the maximum flow
 between two vertices is the same as the
 minimum cut between them (also called the minimum s-t cut). So <a class="link" href="igraph-Flows.html#igraph_st_mincut_value" title="2.2. igraph_st_mincut_value — The minimum s-t cut in a graph."><code class="function">igraph_st_mincut_value()</code></a> gives the same result in all cases as <a class="link" href="igraph-Flows.html#igraph_maxflow_value" title="1.2. igraph_maxflow_value — Maximum flow in a network with the push/relabel algorithm."><code class="function">igraph_maxflow_value()</code></a>.
+<a class="ulink" href="https://doi.org/10.4153/CJM-1956-045-5" target="_top">https://doi.org/10.4153/CJM-1956-045-5</a>
 
 </p>
 <p>
@@ -454,27 +456,28 @@ minimum cut in the graph.
 <tr>
 <td><p><span class="term"><em class="parameter"><code>source</code></em>:</span></p></td>
 <td><p>
-  The id of the source vertex.
+  The ID of the source vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>target</code></em>:</span></p></td>
 <td><p>
-  The id of the target vertex.
+  The ID of the target vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>capacity</code></em>:</span></p></td>
 <td><p>
-  Vector containing the capacity of the edges. If NULL, then
-       every edge is considered to have capacity 1.0.
+  Vector containing the capacity of the edges. Capacities
+       must be non-negative. If <code class="constant">NULL</code>, then every edge is considered
+       to have capacity 1.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>stats</code></em>:</span></p></td>
 <td><p>
   Counts of the number of different operations
-       preformed by the algorithm are stored here.
+       performed by the algorithm are stored here.
 </p></td>
 </tr>
 </tbody>
@@ -521,184 +524,8 @@ properties based on the maximum flow.
 </div>
 <div class="section">
 <div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_dominator_tree"></a>1.3. <code class="function">igraph_dominator_tree</code> —  Calculates the dominator tree of a flowgraph.</h3></div></div></div>
-<a class="indexterm" name="id-1.24.2.4.2"></a><p>
-</p>
-<div class="informalexample"><pre class="programlisting">
-igraph_error_t igraph_dominator_tree(const igraph_t *graph,
-                                     igraph_int_t root,
-                                     igraph_vector_int_t *dom,
-                                     igraph_t *domtree,
-                                     igraph_vector_int_t *leftout,
-                                     igraph_neimode_t mode);
-</pre></div>
-<p>
-</p>
-<p>
-
-
-
-A flowgraph is a directed graph with a distinguished start (or
-root) vertex r, such that for any vertex v, there is a path from r
-to v. A vertex v dominates another vertex w (not equal to v), if
-every path from r to w contains v. Vertex v is the immediate
-dominator or w, v=idom(w), if v dominates w and every other
-dominator of w dominates v. The edges {(idom(w), w)| w is not r}
-form a directed tree, rooted at r, called the dominator tree of the
-graph. Vertex v dominates vertex w if and only if v is an ancestor
-of w in the dominator tree.
-
-</p>
-<p>This function implements the Lengauer-Tarjan algorithm
-to construct the dominator tree of a directed graph. For details
-please see Thomas Lengauer, Robert Endre Tarjan: A fast algorithm
-for finding dominators in a flowgraph, ACM Transactions on
-Programming Languages and Systems (TOPLAS) I/1, 121--141, 1979.
-<a class="ulink" href="https://doi.org/10.1145/357062.357071" target="_top">https://doi.org/10.1145/357062.357071</a>
-
-</p>
-<p><b>Arguments: </b>
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
-<colgroup>
-<col align="left" valign="top">
-<col>
-</colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>graph</code></em>:</span></p></td>
-<td><p>
-  A directed graph. If it is not a flowgraph, and it
-       contains some vertices not reachable from the root vertex,
-       then these vertices will be collected in the <em class="parameter"><code>leftout</code></em>
-       vector.
-</p></td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>root</code></em>:</span></p></td>
-<td><p>
-  The ID of the root (or source) vertex, this will be the
-       root of the tree.
-</p></td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>dom</code></em>:</span></p></td>
-<td><p>
-  Pointer to an initialized vector or a null pointer. If
-       not a null pointer, then the immediate dominator of each
-       vertex will be stored here. For vertices that are not
-       reachable from the root, <code class="literal">-2</code> is stored here. For
-       the root vertex itself, <code class="literal">-1</code> is added.
-</p></td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>domtree</code></em>:</span></p></td>
-<td><p>
-  Pointer to an <span class="emphasis"><em>uninitialized</em></span> <span class="type">igraph_t</span>,
-       or <code class="constant">NULL</code>. If not a null pointer, then the dominator tree
-       is returned here. The graph contains the vertices that are unreachable
-       from the root (if any), these will be isolates.
-       Graph and vertex attributes are preserved, but edge attributes
-       are discarded.
-</p></td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>leftout</code></em>:</span></p></td>
-<td><p>
-  Pointer to an initialized vector object, or <code class="constant">NULL</code>. If
-       not <code class="constant">NULL</code>, then the IDs of the vertices that are unreachable
-       from the root vertex (and thus not part of the dominator
-       tree) are stored here.
-</p></td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>mode</code></em>:</span></p></td>
-<td><p>
-  Constant, must be <code class="constant">IGRAPH_IN</code> or <code class="constant">IGRAPH_OUT</code>. If it
-       is <code class="constant">IGRAPH_IN</code>, then all directions are considered as
-       opposite to the original one in the input graph.
-</p></td>
-</tr>
-</tbody>
-</table></div>
-<p>
-</p>
-<p><b>Returns: </b></p>
-<div class="variablelist"><table border="0" class="variablelist">
-<colgroup>
-<col align="left" valign="top">
-<col>
-</colgroup>
-<tbody><tr>
-<td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
-<td><p>
-  Error code.
-  </p></td>
-</tr></tbody>
-</table></div>
-<p>
-
-Time complexity: very close to O(|E|+|V|), linear in the number of
-edges and vertices. More precisely, it is O(|V|+|E|alpha(|E|,|V|)),
-where alpha(|E|,|V|) is a functional inverse of Ackermann's
-function.
-
-</p>
-<div class="hideshow" onClick="toggle(this, event)">
-<div class="example">
-<a name="id-1.24.2.4.9.1"></a><p class="title"><b>Example 23.3.  File <code class="code">examples/simple/dominator_tree.c</code></b></p>
-<div class="example-contents">
-<pre class="programlisting"><span class="strong"><strong>#include</strong></span> &lt;igraph.h&gt;
-<span class="strong"><strong>#include</strong></span> &lt;stdio.h&gt;
-
-int <span class="strong"><strong>main</strong></span>(void) {
-    igraph_t g, domtree;
-    igraph_vector_int_t dom;
-    igraph_vector_int_t leftout;
-
-    <span class="emphasis"><em>/* Initialize the library. */</em></span>
-    <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_setup" title="4.1. igraph_setup — Initializes the igraph library.">igraph_setup</a></strong></span>();
-
-    <span class="strong"><strong>igraph_vector_int_init</strong></span>(&amp;dom, 0);
-    <span class="strong"><strong>igraph_vector_int_init</strong></span>(&amp;leftout, 0);
-
-    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_small" title="2.2. igraph_small — Shorthand to create a small graph, giving the edges as arguments.">igraph_small</a></strong></span>(&amp;g, 10, IGRAPH_DIRECTED,
-                 0, 9,
-                 1, 0, 1, 2,
-                 2, 3, 2, 7,
-                 3, 1,
-                 4, 1, 4, 3,
-                 5, 2, 5, 3, 5, 4, 5, 8,
-                 6, 5, 6, 9,
-                 8, 7,
-                 -1);
-
-    <span class="strong"><strong><a class="link" href="igraph-Flows.html#igraph_dominator_tree" title="1.3. igraph_dominator_tree — Calculates the dominator tree of a flowgraph.">igraph_dominator_tree</a></strong></span>(&amp;g, <span class="emphasis"><em>/*root=*/</em></span> 9, &amp;dom, &amp;domtree,
-                          &amp;leftout, <span class="emphasis"><em>/*mode=*/</em></span> IGRAPH_IN);
-    <span class="strong"><strong>igraph_vector_int_print</strong></span>(&amp;dom);
-    <span class="strong"><strong>igraph_vector_int_print</strong></span>(&amp;leftout);
-    <span class="strong"><strong><a class="link" href="igraph-Foreign.html#igraph_write_graph_edgelist" title="1.2. igraph_write_graph_edgelist — Writes the edge list of a graph to a file.">igraph_write_graph_edgelist</a></strong></span>(&amp;domtree, stdout);
-
-    <span class="strong"><strong>igraph_vector_int_destroy</strong></span>(&amp;dom);
-    <span class="strong"><strong>igraph_vector_int_destroy</strong></span>(&amp;leftout);
-    <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;domtree);
-    <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;g);
-
-    <span class="strong"><strong>return</strong></span> 0;
-}
-</pre>
-<p></p>
-</div>
-</div>
-<br class="example-break">
-</div>
-<p> 
-</p>
-</div>
-<div class="section">
-<div class="titlepage"><div><div><h3 class="title">
-<a name="igraph_maxflow_stats_t"></a>1.4. <code class="function">igraph_maxflow_stats_t</code> —  Data structure holding statistics from the push-relabel maximum flow solver.</h3></div></div></div>
-<a class="indexterm" name="id-1.24.2.5.2"></a><pre class="programlisting">
+<a name="igraph_maxflow_stats_t"></a>1.3. <code class="function">igraph_maxflow_stats_t</code> —  Data structure holding statistics from the push-relabel maximum flow solver.</h3></div></div></div>
+<a class="indexterm" name="id-1.24.2.4.2"></a><pre class="programlisting">
 typedef struct {
     igraph_int_t nopush, norelabel, nogap, nogapnodes, nobfs;
 </pre>
@@ -723,20 +550,20 @@ typedef struct {
 <tr>
 <td><p><span class="term"><em class="parameter"><code>norelabel</code></em>:</span></p></td>
 <td><p>
-  The number of relabel operarions performed.
+  The number of relabel operations performed.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>nogap</code></em>:</span></p></td>
 <td><p>
-  The number of times the gap heuristics was used.
+  The number of times the gap heuristic was used.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>nogapnodes</code></em>:</span></p></td>
 <td><p>
   The total number of vertices that were
-       omitted form further calculations because of the gap
+       omitted from further calculations because of the gap
        heuristics.
 </p></td>
 </tr>
@@ -844,21 +671,21 @@ techniques, by calling <a class="link" href="igraph-Flows.html#igraph_maxflow" t
 <tr>
 <td><p><span class="term"><em class="parameter"><code>source</code></em>:</span></p></td>
 <td><p>
-  Integer, the id of the source vertex.
+  Integer, the ID of the source vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>target</code></em>:</span></p></td>
 <td><p>
-  Integer, the id of the target vertex.
+  Integer, the ID of the target vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>capacity</code></em>:</span></p></td>
 <td><p>
-  Vector containing the capacity of the edges. If a
-       null pointer, then every edge is considered to have capacity
-       1.0.
+  Vector containing the capacity of the edges. Capacities
+       must be non-negative. If a null pointer, then every edge is
+       considered to have capacity 1.
 </p></td>
 </tr>
 </tbody>
@@ -922,7 +749,7 @@ total minimum edge weight needed to remove from the graph to
 eliminate all paths from a given vertex (<em class="parameter"><code>source</code></em>) to
 another vertex (<em class="parameter"><code>target</code></em>). Directed paths are considered in
 directed graphs, and undirected paths in undirected graphs.  </p>
-<p> The minimum s-t cut between two vertices is known to be same
+<p> The minimum s-t cut between two vertices is known to be the same
 as the maximum flow between these two vertices. So this function
 calls <a class="link" href="igraph-Flows.html#igraph_maxflow_value" title="1.2. igraph_maxflow_value — Maximum flow in a network with the push/relabel algorithm."><code class="function">igraph_maxflow_value()</code></a> to do the calculation.
 
@@ -951,20 +778,20 @@ calls <a class="link" href="igraph-Flows.html#igraph_maxflow_value" title="1.2.�
 <tr>
 <td><p><span class="term"><em class="parameter"><code>source</code></em>:</span></p></td>
 <td><p>
-  The id of the source vertex.
+  The ID of the source vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>target</code></em>:</span></p></td>
 <td><p>
-  The id of the target vertex.
+  The ID of the target vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>capacity</code></em>:</span></p></td>
 <td><p>
   Pointer to the capacity vector, it should contain
-       non-negative numbers and its length should be the same the
+       non-negative numbers and its length should be the same as
        the number of edges in the graph. It can be a null pointer, then
        every edge has unit capacity.
 </p></td>
@@ -1014,6 +841,7 @@ This function lists all edge-cuts between a source and a target
 vertex. Every cut is listed exactly once. The implemented algorithm
 is described in JS Provan and DR Shier: A Paradigm for listing
 (s,t)-cuts in graphs, Algorithmica 15, 351--372, 1996.
+<a class="ulink" href="https://doi.org/10.1007/BF01961544" target="_top">https://doi.org/10.1007/BF01961544</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -1027,7 +855,7 @@ is described in JS Provan and DR Shier: A Paradigm for listing
 <tr>
 <td><p><span class="term"><em class="parameter"><code>graph</code></em>:</span></p></td>
 <td><p>
-  The input graph, is must be directed.
+  The input graph, it must be directed.
 </p></td>
 </tr>
 <tr>
@@ -1052,13 +880,13 @@ is described in JS Provan and DR Shier: A Paradigm for listing
 <tr>
 <td><p><span class="term"><em class="parameter"><code>source</code></em>:</span></p></td>
 <td><p>
-  The id of the source vertex.
+  The ID of the source vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>target</code></em>:</span></p></td>
 <td><p>
-  The id of the target vertex.
+  The ID of the target vertex.
 </p></td>
 </tr>
 </tbody>
@@ -1107,11 +935,12 @@ igraph_error_t igraph_all_st_mincuts(const igraph_t *graph, igraph_real_t *value
 This function lists all edge cuts between two vertices, in a directed graph,
 with minimum total capacity. Possibly, multiple cuts may have the same total
 capacity, although there is often only one minimum cut in weighted graphs.
-It is recommended to supply integer-values capacities. Otherwise, not all
+It is recommended to supply integer-valued capacities. Otherwise, not all
 minimum cuts may be detected because of numerical roundoff errors.
 The implemented algorithm is described in JS Provan and DR
 Shier: A Paradigm for listing (s,t)-cuts in graphs, Algorithmica 15,
 351--372, 1996.
+<a class="ulink" href="https://doi.org/10.1007/BF01961544" target="_top">https://doi.org/10.1007/BF01961544</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -1138,8 +967,8 @@ Shier: A Paradigm for listing (s,t)-cuts in graphs, Algorithmica 15,
 <tr>
 <td><p><span class="term"><em class="parameter"><code>cuts</code></em>:</span></p></td>
 <td><p>
-  Pointer to initialized list of integer vectors or <code class="constant">NULL</code>.
-       The cuts are stored here as lists of vertex IDs.
+  Pointer to an initialized list of integer vectors or <code class="constant">NULL</code>.
+       The cuts are stored here as lists of edge IDs.
 </p></td>
 </tr>
 <tr>
@@ -1155,13 +984,13 @@ Shier: A Paradigm for listing (s,t)-cuts in graphs, Algorithmica 15,
 <tr>
 <td><p><span class="term"><em class="parameter"><code>source</code></em>:</span></p></td>
 <td><p>
-  The id of the source vertex.
+  The ID of the source vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>target</code></em>:</span></p></td>
 <td><p>
-  The id of the target vertex.
+  The ID of the target vertex.
 </p></td>
 </tr>
 <tr>
@@ -1198,7 +1027,7 @@ O(F) is the time complexity of the maximum flow algorithm, see <a class="link" h
 </p>
 <div class="hideshow" onClick="toggle(this, event)">
 <div class="example">
-<a name="id-1.24.3.5.8.2"></a><p class="title"><b>Example 23.4.  File <code class="code">examples/simple/igraph_all_st_mincuts.c</code></b></p>
+<a name="id-1.24.3.5.8.2"></a><p class="title"><b>Example 23.3.  File <code class="code">examples/simple/igraph_all_st_mincuts.c</code></b></p>
 <div class="example-contents">
 <pre class="programlisting"><span class="strong"><strong>#include</strong></span> &lt;igraph.h&gt;
 
@@ -1286,6 +1115,7 @@ calculating 2|V|-2 maximum flows is used.
 For undirected graphs we use the Stoer-Wagner
 algorithm, as described in M. Stoer and F. Wagner: A simple min-cut
 algorithm, Journal of the ACM, 44 585-591, 1997.
+<a class="ulink" href="https://doi.org/10.1145/263867.263872" target="_top">https://doi.org/10.1145/263867.263872</a>
 
 </p>
 <p>
@@ -1310,14 +1140,14 @@ undirected graphs was made by Gregory Benison, thanks Greg.
 <tr>
 <td><p><span class="term"><em class="parameter"><code>value</code></em>:</span></p></td>
 <td><p>
-  Pointer to a float, the value of the cut will be
-   stored here.
+  Pointer to a real number, the value of the cut will be
+   stored here. It may be a null pointer, then it is ignored.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>partition</code></em>:</span></p></td>
 <td><p>
-  Pointer to an initialized vector, the ids
+  Pointer to an initialized vector, the IDs
    of the vertices in the first partition after separating the
    graph will be stored here. The vector will be resized as
    needed. This argument is ignored if it is a NULL pointer.
@@ -1326,7 +1156,7 @@ undirected graphs was made by Gregory Benison, thanks Greg.
 <tr>
 <td><p><span class="term"><em class="parameter"><code>partition2</code></em>:</span></p></td>
 <td><p>
-  Pointer to an initialized vector the ids
+  Pointer to an initialized vector the IDs
    of the vertices in the second partition will be stored here.
    The vector will be resized as needed. This argument is ignored
    if it is a NULL pointer.
@@ -1344,7 +1174,8 @@ undirected graphs was made by Gregory Benison, thanks Greg.
 <td><p><span class="term"><em class="parameter"><code>capacity</code></em>:</span></p></td>
 <td><p>
   A numeric vector giving the capacities of the
-   edges. If a null pointer then all edges have unit capacity.
+   edges. Capacities must be non-negative. If a null pointer then all
+   edges have unit capacity.
 </p></td>
 </tr>
 </tbody>
@@ -1391,46 +1222,62 @@ edges respectively.
 </p>
 <div class="hideshow" onClick="toggle(this, event)">
 <div class="example">
-<a name="id-1.24.3.6.12.2"></a><p class="title"><b>Example 23.5.  File <code class="code">examples/simple/igraph_mincut.c</code></b></p>
+<a name="id-1.24.3.6.12.2"></a><p class="title"><b>Example 23.4.  File <code class="code">examples/simple/igraph_mincut.c</code></b></p>
 <div class="example-contents">
 <pre class="programlisting"><span class="strong"><strong>#include</strong></span> &lt;igraph.h&gt;
 
-int <span class="strong"><strong>print_mincut</strong></span>(<span class="strong"><strong>const</strong></span> igraph_t *graph, igraph_real_t value,
-                 <span class="strong"><strong>const</strong></span> igraph_vector_int_t *partition,
-                 <span class="strong"><strong>const</strong></span> igraph_vector_int_t *partition2,
-                 <span class="strong"><strong>const</strong></span> igraph_vector_int_t *cut,
-                 <span class="strong"><strong>const</strong></span> <a class="link" href="igraph-Data-structures.html#igraph_vector_t" title="2.1.  About igraph_vector_t objects">igraph_vector_t</a> *capacity) {
+<span class="strong"><strong>#include</strong></span> &lt;stdio.h&gt;
 
-    igraph_int_t i, nc = <span class="strong"><strong>igraph_vector_int_size</strong></span>(cut);
-    igraph_bool_t directed = <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_is_directed" title="5.2.3. igraph_is_directed — Is this a directed graph?">igraph_is_directed</a></strong></span>(graph);
+<span class="emphasis"><em>/* Prints the minimum cut. To illustrate what the results mean, it also</em></span>
+<span class="emphasis"><em> * prints the total capacity of the cut edges, which equals the value of the</em></span>
+<span class="emphasis"><em> * minimum cut, and whether the graph is still connected after removing them. */</em></span>
+void <span class="strong"><strong>print_mincut</strong></span>(
+        <span class="strong"><strong>const</strong></span> igraph_t *graph, <span class="strong"><strong>const</strong></span> <a class="link" href="igraph-Data-structures.html#igraph_vector_t" title="2.1.  About igraph_vector_t objects">igraph_vector_t</a> *capacity,
+        igraph_real_t value, <span class="strong"><strong>const</strong></span> igraph_vector_int_t *partition,
+        <span class="strong"><strong>const</strong></span> igraph_vector_int_t *partition2, <span class="strong"><strong>const</strong></span> igraph_vector_int_t *cut) {
 
-    <span class="strong"><strong>printf</strong></span>("mincut value: %g\n", (double) value);
-    <span class="strong"><strong>printf</strong></span>("first partition:  ");
+    <span class="strong"><strong>const</strong></span> igraph_int_t cut_edge_count = <span class="strong"><strong>igraph_vector_int_size</strong></span>(cut);
+    igraph_real_t cut_size = 0;
+    igraph_t copy;
+    igraph_bool_t connected;
+
+    <span class="strong"><strong>printf</strong></span>("Minimum cut value: %g\n", value);
+    <span class="strong"><strong>printf</strong></span>("First partition:  ");
     <span class="strong"><strong>igraph_vector_int_print</strong></span>(partition);
-    <span class="strong"><strong>printf</strong></span>("second partition: ");
+    <span class="strong"><strong>printf</strong></span>("Second partition: ");
     <span class="strong"><strong>igraph_vector_int_print</strong></span>(partition2);
-    <span class="strong"><strong>printf</strong></span>("edges in the cut: ");
-    <span class="strong"><strong>for</strong></span> (i = 0; i &lt; nc; i++) {
-        igraph_int_t edge = <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#VECTOR" title="2.4.1. VECTOR — Accessing an element of a vector.">VECTOR</a></strong></span>(*cut)[i];
+
+    <span class="emphasis"><em>/* The size of a cut is the total capacity of its edges. */</em></span>
+    <span class="strong"><strong>printf</strong></span>("Edges in the cut:");
+    <span class="strong"><strong>for</strong></span> (igraph_int_t i = 0; i &lt; cut_edge_count; i++) {
+        <span class="strong"><strong>const</strong></span> igraph_int_t edge = <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#VECTOR" title="2.4.1. VECTOR — Accessing an element of a vector.">VECTOR</a></strong></span>(*cut)[i];
         igraph_int_t from = <span class="strong"><strong><a class="link" href="igraph-Basic.html#IGRAPH_FROM" title="5.2.6. IGRAPH_FROM — The source vertex of an edge.">IGRAPH_FROM</a></strong></span>(graph, edge);
-        igraph_int_t to  = <span class="strong"><strong><a class="link" href="igraph-Basic.html#IGRAPH_TO" title="5.2.7. IGRAPH_TO — The target vertex of an edge.">IGRAPH_TO</a></strong></span>  (graph, edge);
-        <span class="strong"><strong>if</strong></span> (!directed &amp;&amp; from &gt; to) {
-            igraph_int_t tmp = from;
+        igraph_int_t to = <span class="strong"><strong><a class="link" href="igraph-Basic.html#IGRAPH_TO" title="5.2.7. IGRAPH_TO — The target vertex of an edge.">IGRAPH_TO</a></strong></span>(graph, edge);
+        <span class="strong"><strong>if</strong></span> (!<span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_is_directed" title="5.2.3. igraph_is_directed — Is this a directed graph?">igraph_is_directed</a></strong></span>(graph) &amp;&amp; from &gt; to) {
+            <span class="strong"><strong>const</strong></span> igraph_int_t tmp = from;
             from = to;
             to = tmp;
         }
-        <span class="strong"><strong>printf</strong></span>("%" IGRAPH_PRId "-%" IGRAPH_PRId " (%g), ", from, to, <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#VECTOR" title="2.4.1. VECTOR — Accessing an element of a vector.">VECTOR</a></strong></span>(*capacity)[edge]);
+        <span class="strong"><strong>printf</strong></span>(" %" IGRAPH_PRId "-%" IGRAPH_PRId " (%g)", from, to, <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#VECTOR" title="2.4.1. VECTOR — Accessing an element of a vector.">VECTOR</a></strong></span>(*capacity)[edge]);
+        cut_size += <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#VECTOR" title="2.4.1. VECTOR — Accessing an element of a vector.">VECTOR</a></strong></span>(*capacity)[edge];
     }
     <span class="strong"><strong>printf</strong></span>("\n");
+    <span class="strong"><strong>printf</strong></span>("Size of the cut:  %g\n", cut_size);
 
-    <span class="strong"><strong>return</strong></span> 0;
+    <span class="emphasis"><em>/* After removing the edges of the cut, the graph is no longer</em></span>
+<span class="emphasis"><em>     * connected (strongly connected, in the directed case). */</em></span>
+    <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_copy" title="5.1.3. igraph_copy — Creates an exact (deep) copy of a graph.">igraph_copy</a></strong></span>(&amp;copy, graph);
+    <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_delete_edges" title="5.3.4. igraph_delete_edges — Removes edges from a graph.">igraph_delete_edges</a></strong></span>(&amp;copy, <span class="strong"><strong><a class="link" href="igraph-Iterators.html#igraph_ess_vector" title="7.4. igraph_ess_vector — Immediate vector view edge selector.">igraph_ess_vector</a></strong></span>(cut));
+    <span class="strong"><strong><a class="link" href="igraph-Structural.html#igraph_is_connected" title="8.3. igraph_is_connected — Decides whether the graph is (weakly or strongly) connected.">igraph_is_connected</a></strong></span>(&amp;copy, &amp;connected, IGRAPH_STRONG);
+    <span class="strong"><strong>printf</strong></span>("Connected after removing the cut: %s\n\n", connected ? "yes" : "no");
+    <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;copy);
 }
 
 int <span class="strong"><strong>main</strong></span>(void) {
 
-    igraph_t g;
+    igraph_t graph;
     igraph_vector_int_t partition, partition2, cut;
-    <a class="link" href="igraph-Data-structures.html#igraph_vector_t" title="2.1.  About igraph_vector_t objects">igraph_vector_t</a> weights;
+    <a class="link" href="igraph-Data-structures.html#igraph_vector_t" title="2.1.  About igraph_vector_t objects">igraph_vector_t</a> capacity;
     igraph_real_t value;
 
     <span class="emphasis"><em>/* Initialize the library. */</em></span>
@@ -1440,44 +1287,59 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="strong"><strong>igraph_vector_int_init</strong></span>(&amp;partition2, 0);
     <span class="strong"><strong>igraph_vector_int_init</strong></span>(&amp;cut, 0);
 
-    <span class="emphasis"><em>/* -------------------------------------------- */</em></span>
-
-    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_small" title="2.2. igraph_small — Shorthand to create a small graph, giving the edges as arguments.">igraph_small</a></strong></span>(&amp;g, 0, IGRAPH_UNDIRECTED,
+    <span class="emphasis"><em>/* A minimum cut of an undirected graph is a set of edges of smallest</em></span>
+<span class="emphasis"><em>     * total capacity whose removal disconnects the graph. The edges of the</em></span>
+<span class="emphasis"><em>     * cut are exactly the edges between the two partitions of the vertices.</em></span>
+<span class="emphasis"><em>     *</em></span>
+<span class="emphasis"><em>     * This is the example graph from the paper describing the Stoer-Wagner</em></span>
+<span class="emphasis"><em>     * algorithm, which igraph uses for undirected graphs (with vertex IDs</em></span>
+<span class="emphasis"><em>     * starting from 0 instead of 1):</em></span>
+<span class="emphasis"><em>     *</em></span>
+<span class="emphasis"><em>     * M. Stoer and F. Wagner: A simple min-cut algorithm,</em></span>
+<span class="emphasis"><em>     * Journal of the ACM 44(4):585-591, 1997.</em></span>
+<span class="emphasis"><em>     * </em></span>https://doi.org/10.1145/263867.263872<span class="emphasis"><em> */</em></span>
+    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_small" title="2.2. igraph_small — Shorthand to create a small graph, giving the edges as arguments.">igraph_small</a></strong></span>(&amp;graph, 8, IGRAPH_UNDIRECTED,
                  0, 1, 0, 4, 1, 2, 1, 4, 1, 5, 2, 3, 2, 6, 3, 6, 3, 7, 4, 5, 5, 6, 6, 7,
                  -1);
-    <span class="strong"><strong>igraph_vector_init_int_end</strong></span>(&amp;weights, -1, 2, 3, 3, 2, 2, 4, 2, 2, 2, 3, 1, 3, -1);
+    <span class="strong"><strong>igraph_vector_init_int</strong></span>(&amp;capacity, 12, 2, 3, 3, 2, 2, 4, 2, 2, 2, 3, 1, 3);
 
-    <span class="strong"><strong><a class="link" href="igraph-Flows.html#igraph_mincut" title="2.5. igraph_mincut — Calculates the minimum cut in a graph.">igraph_mincut</a></strong></span>(&amp;g, &amp;value, &amp;partition, &amp;partition2, &amp;cut, &amp;weights);
-    <span class="strong"><strong>print_mincut</strong></span>(&amp;g, value, &amp;partition, &amp;partition2, &amp;cut, &amp;weights);
+    <span class="strong"><strong><a class="link" href="igraph-Flows.html#igraph_mincut" title="2.5. igraph_mincut — Calculates the minimum cut in a graph.">igraph_mincut</a></strong></span>(&amp;graph, &amp;value, &amp;partition, &amp;partition2, &amp;cut, &amp;capacity);
+    <span class="strong"><strong>print_mincut</strong></span>(&amp;graph, &amp;capacity, value, &amp;partition, &amp;partition2, &amp;cut);
 
-    <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_vector_destroy" title="2.2.5. igraph_vector_destroy — Destroys a vector object.">igraph_vector_destroy</a></strong></span>(&amp;weights);
-    <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;g);
+    <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_vector_destroy" title="2.2.5. igraph_vector_destroy — Destroys a vector object.">igraph_vector_destroy</a></strong></span>(&amp;capacity);
+    <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;graph);
 
-    <span class="emphasis"><em>/* -------------------------------------------- */</em></span>
+    <span class="emphasis"><em>/* In a directed graph, a cut is a set of edges whose removal leaves</em></span>
+<span class="emphasis"><em>     * some vertex unreachable from another one. The edges of the cut are</em></span>
+<span class="emphasis"><em>     * those that point from the first partition to the second one; edges</em></span>
+<span class="emphasis"><em>     * pointing in the opposite direction do not belong to the cut.</em></span>
+<span class="emphasis"><em>     * In this directed cycle, the cheapest way to break all paths from</em></span>
+<span class="emphasis"><em>     * some vertex to another is to remove the edge 1 -&gt; 2. */</em></span>
+    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_small" title="2.2. igraph_small — Shorthand to create a small graph, giving the edges as arguments.">igraph_small</a></strong></span>(&amp;graph, 3, IGRAPH_DIRECTED,
+                 0, 1, 1, 2, 2, 0,
+                 -1);
+    <span class="strong"><strong>igraph_vector_init_int</strong></span>(&amp;capacity, 3, 5, 1, 5);
 
-    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_small" title="2.2. igraph_small — Shorthand to create a small graph, giving the edges as arguments.">igraph_small</a></strong></span>(&amp;g, 6, IGRAPH_DIRECTED,
-                 0, 1, 1, 2, 2, 3, 0, 5, 5, 4, 4, 3, 3, 0, -1);
-    <span class="strong"><strong>igraph_vector_init_int_end</strong></span>(&amp;weights, -1, 3, 1, 2, 10, 1, 3, 2, -1);
+    <span class="strong"><strong><a class="link" href="igraph-Flows.html#igraph_mincut" title="2.5. igraph_mincut — Calculates the minimum cut in a graph.">igraph_mincut</a></strong></span>(&amp;graph, &amp;value, &amp;partition, &amp;partition2, &amp;cut, &amp;capacity);
+    <span class="strong"><strong>print_mincut</strong></span>(&amp;graph, &amp;capacity, value, &amp;partition, &amp;partition2, &amp;cut);
 
-    <span class="strong"><strong><a class="link" href="igraph-Flows.html#igraph_mincut" title="2.5. igraph_mincut — Calculates the minimum cut in a graph.">igraph_mincut</a></strong></span>(&amp;g, &amp;value, &amp;partition, &amp;partition2, &amp;cut, &amp;weights);
-    <span class="strong"><strong>print_mincut</strong></span>(&amp;g, value, &amp;partition, &amp;partition2, &amp;cut, &amp;weights);
+    <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_vector_destroy" title="2.2.5. igraph_vector_destroy — Destroys a vector object.">igraph_vector_destroy</a></strong></span>(&amp;capacity);
+    <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;graph);
 
-    <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_vector_destroy" title="2.2.5. igraph_vector_destroy — Destroys a vector object.">igraph_vector_destroy</a></strong></span>(&amp;weights);
-    <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;g);
-
-    <span class="emphasis"><em>/* -------------------------------------------- */</em></span>
-
-    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_small" title="2.2. igraph_small — Shorthand to create a small graph, giving the edges as arguments.">igraph_small</a></strong></span>(&amp;g, 5, IGRAPH_DIRECTED,
+    <span class="emphasis"><em>/* When all capacities are positive, a directed graph has a minimum cut</em></span>
+<span class="emphasis"><em>     * of value zero exactly when it is not strongly connected. This directed</em></span>
+<span class="emphasis"><em>     * path is weakly connected, but no other vertex can be reached from</em></span>
+<span class="emphasis"><em>     * vertex 0, so its minimum cut is empty. */</em></span>
+    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_small" title="2.2. igraph_small — Shorthand to create a small graph, giving the edges as arguments.">igraph_small</a></strong></span>(&amp;graph, 5, IGRAPH_DIRECTED,
                  4, 3, 3, 2, 2, 1, 1, 0,
                  -1);
-    <span class="strong"><strong>igraph_vector_init_int_end</strong></span>(&amp;weights, -1, 1, 1, 1, 1, -1);
-    <span class="strong"><strong><a class="link" href="igraph-Flows.html#igraph_mincut" title="2.5. igraph_mincut — Calculates the minimum cut in a graph.">igraph_mincut</a></strong></span>(&amp;g, &amp;value, &amp;partition, &amp;partition2, &amp;cut, &amp;weights);
-    <span class="strong"><strong>print_mincut</strong></span>(&amp;g, value, &amp;partition, &amp;partition2, &amp;cut, &amp;weights);
+    <span class="strong"><strong>igraph_vector_init_int</strong></span>(&amp;capacity, 4, 1, 1, 1, 1);
 
-    <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_vector_destroy" title="2.2.5. igraph_vector_destroy — Destroys a vector object.">igraph_vector_destroy</a></strong></span>(&amp;weights);
-    <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;g);
+    <span class="strong"><strong><a class="link" href="igraph-Flows.html#igraph_mincut" title="2.5. igraph_mincut — Calculates the minimum cut in a graph.">igraph_mincut</a></strong></span>(&amp;graph, &amp;value, &amp;partition, &amp;partition2, &amp;cut, &amp;capacity);
+    <span class="strong"><strong>print_mincut</strong></span>(&amp;graph, &amp;capacity, value, &amp;partition, &amp;partition2, &amp;cut);
 
-    <span class="emphasis"><em>/* -------------------------------------------- */</em></span>
+    <span class="strong"><strong><a class="link" href="igraph-Data-structures.html#igraph_vector_destroy" title="2.2.5. igraph_vector_destroy — Destroys a vector object.">igraph_vector_destroy</a></strong></span>(&amp;capacity);
+    <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_destroy" title="5.1.4. igraph_destroy — Frees the memory allocated for a graph object.">igraph_destroy</a></strong></span>(&amp;graph);
 
     <span class="strong"><strong>igraph_vector_int_destroy</strong></span>(&amp;cut);
     <span class="strong"><strong>igraph_vector_int_destroy</strong></span>(&amp;partition2);
@@ -1520,6 +1382,7 @@ techniques, although the current implementation does this only for
 directed graphs and a separate non-flow based implementation is
 used for undirected graphs. See Mechthild Stoer and Frank Wagner: A
 simple min-cut algorithm, Journal of the ACM 44 585--591, 1997.
+<a class="ulink" href="https://doi.org/10.1145/263867.263872" target="_top">https://doi.org/10.1145/263867.263872</a>
 For directed graphs
 the maximum flow is calculated between a fixed vertex and all the
 other vertices in the graph and this is done in both
@@ -1672,8 +1535,9 @@ Comput 19(1):143-155, 1990
 <tr>
 <td><p><span class="term"><em class="parameter"><code>capacity</code></em>:</span></p></td>
 <td><p>
-  Vector containing the capacity of the edges. If NULL, then
-       every edge is considered to have capacity 1.0.
+  Vector containing the capacity of the edges. Capacities
+       must be non-negative. If <code class="constant">NULL</code>, then every edge is considered
+       to have capacity 1.
 </p></td>
 </tr>
 </tbody>
@@ -1776,13 +1640,13 @@ the edge connectivity.
 <tr>
 <td><p><span class="term"><em class="parameter"><code>source</code></em>:</span></p></td>
 <td><p>
-  The id of the source vertex.
+  The ID of the source vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>target</code></em>:</span></p></td>
 <td><p>
-  The id of the target vertex.
+  The ID of the target vertex.
 </p></td>
 </tr>
 </tbody>
@@ -1847,10 +1711,18 @@ igraph_error_t igraph_edge_connectivity(const igraph_t *graph,
 pairs of vertices in the graph. </p>
 <p>
 The edge connectivity of a graph is the same as group adhesion as
-defined in Douglas R. White and Frank Harary: The cohesiveness of
-blocks in social networks: node connectivity and conditional
-density, Sociological Methodology 31:305--359, 2001
-<a class="ulink" href="https://doi.org/10.1111/0081-1750.00098" target="_top">https://doi.org/10.1111/0081-1750.00098</a>.
+defined by White and Harary.
+
+</p>
+<p>
+Reference:
+
+</p>
+<p>
+Douglas R. White and Frank Harary: The cohesiveness of blocks in social
+networks: node connectivity and conditional density.
+Sociological Methodology 31:305--359, 2001.
+<a class="ulink" href="https://doi.org/10.1111/0081-1750.00098" target="_top">https://doi.org/10.1111/0081-1750.00098</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -1985,13 +1857,13 @@ obtain the result.
 <tr>
 <td><p><span class="term"><em class="parameter"><code>source</code></em>:</span></p></td>
 <td><p>
-  The id of the source vertex.
+  The ID of the source vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>target</code></em>:</span></p></td>
 <td><p>
-  The id of the target vertex.
+  The ID of the target vertex.
 </p></td>
 </tr>
 <tr>
@@ -2005,7 +1877,7 @@ obtain the result.
     <code class="constant">IGRAPH_VCONN_NEI_IGNORE</code>, ignore the fact that the two vertices
        are connected and calculate the number of vertices needed
        to eliminate all paths except for the trivial (direct) paths
-       between <em class="parameter"><code>source</code></em> and <em class="parameter"><code>vertex</code></em>.
+       between <em class="parameter"><code>source</code></em> and <em class="parameter"><code>target</code></em>.
 </p></td>
 </tr>
 </tbody>
@@ -2067,13 +1939,26 @@ igraph_error_t igraph_vertex_connectivity(
 
 </p>
 <p> The vertex connectivity of a graph is the minimum
-vertex connectivity along each pairs of vertices in the graph.
+vertex connectivity over all pairs of vertices in the graph.
 </p>
 <p> The vertex connectivity of a graph is the same as group
-cohesion as defined in Douglas R. White and Frank Harary: The
-cohesiveness of blocks in social networks: node connectivity and
-conditional density, Sociological Methodology 31:305--359, 2001
-<a class="ulink" href="https://doi.org/10.1111/0081-1750.00098" target="_top">https://doi.org/10.1111/0081-1750.00098</a>.
+cohesion as defined by White and Harary.
+
+</p>
+<p>
+Complete graphs have no vertex separators. Their vertex connectivity
+is taken to be the vertex count minus one.
+
+</p>
+<p>
+Reference:
+
+</p>
+<p>
+Douglas R. White and Frank Harary: The cohesiveness of blocks in social
+networks: node connectivity and conditional density.
+Sociological Methodology 31:305--359, 2001.
+<a class="ulink" href="https://doi.org/10.1111/0081-1750.00098" target="_top">https://doi.org/10.1111/0081-1750.00098</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -2104,9 +1989,11 @@ conditional density, Sociological Methodology 31:305--359, 2001
    not (strongly) connected then the connectivity is obviously zero. Otherwise
    if the minimum degree is 1 then the vertex connectivity is also
    1. If the graph is complete, the connectivity is the vertex count
-   minus one. It is a good idea to perform these checks, as they can be
-   done quickly compared to the connectivity calculation itself.
-   They were suggested by Peter McMahan, thanks Peter.
+   minus one. If a (strongly) connected graph can be disconnected by
+   removing a single vertex, the connectivity is 1. It is a good idea to
+   perform these checks, as they can be done quickly compared to the
+   connectivity calculation itself. They were suggested by Peter McMahan,
+   thanks Peter.
 </p></td>
 </tr>
 </tbody>
@@ -2128,7 +2015,10 @@ conditional density, Sociological Methodology 31:305--359, 2001
 </table></div>
 <p>
 
-Time complexity: O(|V|^5).
+Time complexity: O((|V| + p) F), where |V| is the number of vertices and F is the
+time needed for one maximum flow computation, see <a class="link" href="igraph-Flows.html#igraph_maxflow_value" title="1.2. igraph_maxflow_value — Maximum flow in a network with the push/relabel algorithm."><code class="function">igraph_maxflow_value()</code></a>.
+For undirected graphs, p is the square of the minimum degree. For directed graphs,
+it is the smallest product of the in- and out-degree of a vertex.
 
 </p>
 <p><b>See also: </b></p>
@@ -2175,7 +2065,7 @@ igraph_error_t igraph_edge_disjoint_paths(const igraph_t *graph,
 
 
 A set of paths between two vertices is called edge-disjoint if they do not
-share any edges. The maximum number of edge-disjoint paths are calculated
+share any edges. The maximum number of edge-disjoint paths is calculated
 by this function using maximum flow techniques. Directed paths are
 considered in directed graphs.
 
@@ -2208,13 +2098,13 @@ edge connectivity of the two vertices using uniform edge weights.
 <tr>
 <td><p><span class="term"><em class="parameter"><code>source</code></em>:</span></p></td>
 <td><p>
-  The id of the source vertex.
+  The ID of the source vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>target</code></em>:</span></p></td>
 <td><p>
-  The id of the target vertex.
+  The ID of the target vertex.
 </p></td>
 </tr>
 </tbody>
@@ -2311,13 +2201,13 @@ contributes one extra path.
 <tr>
 <td><p><span class="term"><em class="parameter"><code>source</code></em>:</span></p></td>
 <td><p>
-  The id of the source vertex.
+  The ID of the source vertex.
 </p></td>
 </tr>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>target</code></em>:</span></p></td>
 <td><p>
-  The id of the target vertex.
+  The ID of the target vertex.
 </p></td>
 </tr>
 </tbody>
@@ -2385,11 +2275,20 @@ igraph_error_t igraph_adhesion(const igraph_t *graph,
 
 
 </p>
-<p> This quantity is defined by White and Harary in
-The cohesiveness of blocks in social networks: node connectivity and
-conditional density, (Sociological Methodology 31:305--359, 2001)
-and basically it is the edge connectivity of the graph
+<p> This quantity is defined by White and Harary
+and is basically the edge connectivity of the graph
 with uniform edge weights.
+
+</p>
+<p>
+Reference:
+
+</p>
+<p>
+Douglas R. White and Frank Harary: The cohesiveness of blocks in social
+networks: node connectivity and conditional density.
+Sociological Methodology 31:305--359, 2001.
+<a class="ulink" href="https://doi.org/10.1111/0081-1750.00098" target="_top">https://doi.org/10.1111/0081-1750.00098</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -2422,7 +2321,7 @@ with uniform edge weights.
    one. It is a good idea to perform these checks, as they can be
    done quickly compared to the edge connectivity calculation itself.
    They were suggested by Peter McMahan, thanks Peter.
-* </p></td>
+</p></td>
 </tr>
 </tbody>
 </table></div>
@@ -2482,10 +2381,19 @@ igraph_error_t igraph_cohesion(const igraph_t *graph,
 
 
 </p>
-<p> This quantity was defined by White and Harary in <span class="quote">“<span class="quote">The
-cohesiveness of blocks in social networks: node connectivity and
-conditional density</span>”</span>, (Sociological Methodology 31:305--359, 2001)
-and it is the same as the vertex connectivity of a graph.
+<p> This quantity was defined by White and Harary
+and is the same as the vertex connectivity of a graph.
+
+</p>
+<p>
+Reference:
+
+</p>
+<p>
+Douglas R. White and Frank Harary: The cohesiveness of blocks in social
+networks: node connectivity and conditional density.
+Sociological Methodology 31:305--359, 2001.
+<a class="ulink" href="https://doi.org/10.1111/0081-1750.00098" target="_top">https://doi.org/10.1111/0081-1750.00098</a>
 
 </p>
 <p><b>Arguments: </b>
@@ -2512,13 +2420,9 @@ and it is the same as the vertex connectivity of a graph.
 <tr>
 <td><p><span class="term"><em class="parameter"><code>checks</code></em>:</span></p></td>
 <td><p>
-  Boolean constant. Whether to check that the graph is
-   connected and also the degree of the vertices. If the graph is
-   not (strongly) connected then the cohesion is obviously zero. Otherwise
-   if the minimum degree is one then the cohesion is also
-   one. It is a good idea to perform these checks, as they can be
-   done quickly compared to the vertex connectivity calculation itself.
-   They were suggested by Peter McMahan, thanks Peter.
+  Boolean constant. Whether to perform some quick checks before
+   the vertex connectivity calculation. It is a good idea to do so. See
+   <a class="link" href="igraph-Flows.html#igraph_vertex_connectivity" title="3.4. igraph_vertex_connectivity — The vertex connectivity of a graph."><code class="function">igraph_vertex_connectivity()</code></a> for details.
 </p></td>
 </tr>
 </tbody>
@@ -2540,8 +2444,7 @@ and it is the same as the vertex connectivity of a graph.
 </table></div>
 <p>
 
-Time complexity: O(|V|^4), |V| is the number of vertices. In
-practice it is more like O(|V|^2), see <a class="link" href="igraph-Flows.html#igraph_maxflow_value" title="1.2. igraph_maxflow_value — Maximum flow in a network with the push/relabel algorithm."><code class="function">igraph_maxflow_value()</code></a>.
+Time complexity: see <a class="link" href="igraph-Flows.html#igraph_vertex_connectivity" title="3.4. igraph_vertex_connectivity — The vertex connectivity of a graph."><code class="function">igraph_vertex_connectivity()</code></a>.
 
 </p>
 <p><b>See also: </b></p>
@@ -2587,13 +2490,14 @@ igraph_error_t igraph_cohesive_blocks(const igraph_t *graph,
 
 Cohesive blocking is a method of determining hierarchical subsets of
 graph vertices based on their structural cohesion (or vertex
-connectivity). For a given graph G, a subset of its vertices
-S is said to be maximally k-cohesive if there is
-no superset of S with vertex connectivity greater than or equal to k.
+connectivity). For a given graph <code class="constant">G</code>, a subset of its vertices
+<code class="constant">S</code> is said to be maximally <code class="literal">k</code>-cohesive if the subgraph induced
+by <code class="constant">S</code> has vertex connectivity <code class="constant">k</code>, and there is no proper superset of <code class="constant">S</code>
+with vertex connectivity greater than or equal to <code class="constant">k</code>.
 Cohesive blocking is a process through which, given a
-k-cohesive set of vertices, maximally l-cohesive subsets are
-recursively identified with l&gt;k. Thus a hiearchy of vertex subsets
-is found, with the entire graph G at its root.
+<code class="literal">k</code>-cohesive set of vertices, maximally <code class="literal">l</code>-cohesive subsets are
+recursively identified with <code class="constant">l</code> &gt; <code class="constant">k</code>. Thus a hierarchy of vertex subsets
+is found, with the entire graph <code class="constant">G</code> at its root.
 
 </p>
 <p>
@@ -2608,7 +2512,7 @@ See the following reference for details:
 <p>
 J. Moody and D. R. White. Structural
 cohesion and embeddedness: A hierarchical concept of social
-groups. American Sociological Review, 68(1):103--127, Feb 2003.
+groups. American Sociological Review, 68(1):103–127, Feb 2003.
 <a class="ulink" href="https://doi.org/10.2307/3088904" target="_top">https://doi.org/10.2307/3088904</a>
 
 </p>
@@ -2631,9 +2535,11 @@ groups. American Sociological Review, 68(1):103--127, Feb 2003.
 <td><p><span class="term"><em class="parameter"><code>blocks</code></em>:</span></p></td>
 <td><p>
   If not a null pointer, then it must be an initialized
-   list of integers vectors; the cohesive blocks will be stored here.
+   list of integer vectors; the cohesive blocks will be stored here.
    Each block is encoded with a vector of type <a class="link" href="igraph-Data-structures.html#igraph_vector_t" title="2.1.  About igraph_vector_t objects"><code class="function">igraph_vector_int_t</code></a> that
-   contains the vertex IDs of the block.
+   contains the vertex IDs of the block. The first block is always the
+   entire graph, and each block appears after its parent. Otherwise, the
+   order of blocks is not specified.
 </p></td>
 </tr>
 <tr>
@@ -2682,12 +2588,31 @@ groups. American Sociological Review, 68(1):103--127, Feb 2003.
 </table></div>
 <p>
 
-Time complexity: TODO.
+Time complexity: at most O(d |V| (|V| + d^2) F), where |V| is the number of
+vertices, d is the degeneracy of the graph, i.e. its largest coreness, and F is
+the time needed for one maximum flow computation, see <a class="link" href="igraph-Flows.html#igraph_maxflow_value" title="1.2. igraph_maxflow_value — Maximum flow in a network with the push/relabel algorithm."><code class="function">igraph_maxflow_value()</code></a>.
+
+</p>
+<p><b>See also: </b></p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code></code></em></span></p></td>
+<td><p>
+  <a class="link" href="igraph-Flows.html#igraph_vertex_connectivity" title="3.4. igraph_vertex_connectivity — The vertex connectivity of a graph."><code class="function">igraph_vertex_connectivity()</code></a>, <a class="link" href="igraph-Structural.html#igraph_biconnected_components" title="8.9. igraph_biconnected_components — Calculates biconnected components."><code class="function">igraph_biconnected_components()</code></a>,
+<a class="link" href="igraph-Structural.html#igraph_coreness" title="22.1. igraph_coreness — The coreness of the vertices in a graph."><code class="function">igraph_coreness()</code></a>.
+  </p></td>
+</tr></tbody>
+</table></div>
+<p>
 
 </p>
 <div class="hideshow" onClick="toggle(this, event)">
 <div class="example">
-<a name="id-1.24.7.2.11.1"></a><p class="title"><b>Example 23.6.  File <code class="code">examples/simple/cohesive_blocks.c</code></b></p>
+<a name="id-1.24.7.2.13.1"></a><p class="title"><b>Example 23.5.  File <code class="code">examples/simple/cohesive_blocks.c</code></b></p>
 <div class="example-contents">
 <pre class="programlisting"><span class="strong"><strong>#include</strong></span> &lt;igraph.h&gt;
 
@@ -2702,7 +2627,7 @@ int <span class="strong"><strong>main</strong></span>(void) {
     <span class="emphasis"><em>/* Initialize the library. */</em></span>
     <span class="strong"><strong><a class="link" href="igraph-Basic.html#igraph_setup" title="4.1. igraph_setup — Initializes the igraph library.">igraph_setup</a></strong></span>();
 
-    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_famous" title="8.1. igraph_famous — Create a famous graph by simply providing its name.">igraph_famous</a></strong></span>(&amp;g, "zachary");
+    <span class="strong"><strong><a class="link" href="igraph-Generators.html#igraph_famous" title="8.1. igraph_famous — Creates a famous graph by simply providing its name.">igraph_famous</a></strong></span>(&amp;g, "zachary");
     <span class="strong"><strong>igraph_vector_int_list_init</strong></span>(&amp;blocks, 0);
     <span class="strong"><strong>igraph_vector_int_init</strong></span>(&amp;cohesion, 0);
     <span class="strong"><strong>igraph_vector_int_init</strong></span>(&amp;parent, 0);
@@ -2711,7 +2636,8 @@ int <span class="strong"><strong>main</strong></span>(void) {
                            &amp;block_tree);
 
     <span class="strong"><strong>printf</strong></span>("Blocks:\n");
-    <span class="strong"><strong>for</strong></span> (i = 0; i &lt; <span class="strong"><strong>igraph_vector_int_list_size</strong></span>(&amp;blocks); i++) {
+    <span class="strong"><strong>const</strong></span> igraph_int_t block_count = <span class="strong"><strong>igraph_vector_int_list_size</strong></span>(&amp;blocks);
+    <span class="strong"><strong>for</strong></span> (i = 0; i &lt; block_count; i++) {
         igraph_vector_int_t *sg = <span class="strong"><strong>igraph_vector_int_list_get_ptr</strong></span>(&amp;blocks, i);
         <span class="strong"><strong>printf</strong></span>("  ");
         <span class="strong"><strong>igraph_vector_int_print</strong></span>(sg);

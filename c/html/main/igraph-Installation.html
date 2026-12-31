@@ -60,7 +60,7 @@ langversion: main
     Certain features also require the following libraries:
   </p>
 <div class="itemizedlist"><ul class="itemizedlist" style="list-style-type: disc; "><li class="listitem"><p>
-        <a class="ulink" href="http://www.xmlsoft.org/" target="_top">libxml2</a>,
+        <a class="ulink" href="https://gitlab.gnome.org/GNOME/libxml2" target="_top">libxml2</a> (version 2.7.4 or later),
         required for GraphML support
       </p></li></ul></div>
 <p>
@@ -86,17 +86,23 @@ langversion: main
         A library providing a
         <a class="ulink" href="https://www.netlib.org/blas/" target="_top">BLAS</a> API
         (available by default on macOS;
-        <a class="ulink" href="http://www.openmathlib.org/OpenBLAS/" target="_top">OpenBLAS</a> is one
+        <a class="ulink" href="https://www.openmathlib.org/OpenBLAS/" target="_top">OpenBLAS</a> is one
         option on other systems)
       </p></li>
 <li class="listitem"><p>
         A library providing a
         <a class="ulink" href="https://www.netlib.org/lapack/" target="_top">LAPACK</a>
         API (available by default on macOS;
-        <a class="ulink" href="http://www.openmathlib.org/OpenBLAS/" target="_top">OpenBLAS</a> is one
+        <a class="ulink" href="https://www.openmathlib.org/OpenBLAS/" target="_top">OpenBLAS</a> is one
         option on other systems)
       </p></li>
 </ul></div>
+<p>
+    The BLAS, LAPACK and ARPACK libraries must use 32-bit integers
+    (the LP64 interface). Libraries built with 64-bit integers (ILP64),
+    such as <code class="literal">openblas64</code> or the ILP64 interface of Intel MKL,
+    are not supported, and using them leads to crashes or incorrect results.
+  </p>
 <p>
     When building the development version of igraph,
     <code class="literal">bison</code>, <code class="literal">flex</code> and
@@ -248,7 +254,7 @@ cmake --build . --target check --config Release
           support.
         </p>
 <p>
-          In order to use vcpkg integrate it in the build environment by executing
+          In order to use vcpkg, integrate it in the build environment by executing
           <code class="literal">vcpkg.exe integrate install</code> on the command line.
           When configuring igraph, point CMake to the correct
           <code class="literal">vcpkg.cmake</code> file using <code class="literal">-DCMAKE_TOOLCHAIN_FILE=...</code>,
@@ -258,7 +264,7 @@ cmake --build . --target check --config Release
           Additionally, it might be that you need to set the appropriate
           so-called triplet using
           <code class="literal">-DVCPKG_TARGET_TRIPLET</code> when running
-          <code class="literal">cmake</code>, for exampling, setting it to
+          <code class="literal">cmake</code>, for example, setting it to
           <code class="literal">x64-windows</code> when using shared builds of packages or
           <code class="literal">x64-windows-static</code> when using static builds.
           Similarly, you also need to specify this target triplet when
@@ -315,7 +321,7 @@ cmake --build . --target check --config Release
           </p></li>
 </ul></div>
 <p>
-        The following command will install of these at once:
+        The following command will install all of these at once:
       </p>
 <pre class="programlisting">
 pacman -S \
@@ -533,7 +539,7 @@ $ cmake .. \
 <p>
       When building igraph with an internal ARPACK, LAPACK or BLAS, it
       makes use of f2c, which compiles and runs the <code class="literal">arithchk</code>
-      program at build time to detect the floating point characteristics of the
+      program at build time to detect the floating-point characteristics of the
       current system. It writes the results into the <code class="literal">arith.h</code>
       header. However, running this program is not possible when cross-compiling
       without providing a userspace emulator that can run executables of the
